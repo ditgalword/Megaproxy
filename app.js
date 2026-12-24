@@ -1,26 +1,284 @@
-const products=[
- {ip:"151.242",name:"Most Popular App & Web Rent Proxy IP – Series B",city:"App & Web",price:30,stock:15,series:"Series B"},
- {ip:"178.94",name:"Most Popular App & Web Rent Proxy IP – Series B",city:"App & Web",price:30,stock:1,series:"Series B"},
- {ip:"151.242",name:"Mumbai DC Web Rent Proxy IP – Series A",city:"Mumbai",price:35,stock:14,series:"Series A"},
- {ip:"151.242",name:"Noida DL DC Web Rent Proxy IP – Series A",city:"Noida",price:35,stock:20,series:"Series A"},
- {ip:"82.24",name:"Most Popular App & Web Rent Proxy IP – Series B",city:"App & Web",price:30,stock:8,series:"Series B"},
- {ip:"95.134",name:"Most Popular App & Web Rent Proxy IP – Series B",city:"App & Web",price:30,stock:11,series:"Series B"},
- {ip:"103.181",name:"Premium App & Web Rent Proxy IP – Dedicated Proxy",city:"Dedicated",price:45,stock:6,series:"Dedicated"},
- {ip:"217.217.xx",name:"Premium Proxy Datacenter Proxy – Delhi",city:"Delhi",price:45,stock:9,series:"Datacenter"}
-];
-const grid=document.getElementById('productGrid'), search=document.getElementById('search'), duration=document.getElementById('duration');
-function render(){let q=search.value.toLowerCase(),d=+duration.value;grid.innerHTML='';products.filter(p=>(p.ip+' '+p.name+' '+p.city).toLowerCase().includes(q)).forEach((p,i)=>{let card=document.createElement('article');card.className='product';card.innerHTML=`<div class="product-art"><span class="rent-label">◷ Rent</span><span class="art-icon">▤</span><span class="art-word">RENT<br>PROXY</span></div><h3>${p.ip} ${p.name}</h3><div class="duration-label">${d} ${d===1?'Day':'Days'} Rent Proxy</div><div class="price-row"><span class="price">₹${p.price*d}.00</span><span class="per">/ IP</span></div><div class="stock">${p.stock} available · demo stock</div><div class="delivery">Digital delivery · demo listing</div><button class="rent-btn" data-index="${products.indexOf(p)}">Rent Now&nbsp; →</button>`;grid.appendChild(card)});if(!grid.children.length)grid.innerHTML='<p>No matching series found.</p>'}
-search.addEventListener('input',render);duration.addEventListener('change',render);render();
-const modal=document.getElementById('modal'),body=document.getElementById('modalBody');
-function show(title,desc,content,eyebrow='ACCOUNT'){document.getElementById('modalTitle').textContent=title;document.getElementById('modalDesc').textContent=desc;document.getElementById('modalEyebrow').textContent=eyebrow;body.innerHTML=content;modal.classList.add('show')}
-function close(){modal.classList.remove('show')}
-document.getElementById('closeModal').onclick=close;modal.addEventListener('click',e=>{if(e.target===modal)close()});
-function field(label,placeholder,type='text'){return `<label class="field"><span>${label}</span><input type="${type}" placeholder="${placeholder}"></label>`}
-function auth(mode){show(mode==='login'?'Welcome back':'Create your account',mode==='login'?'Sign in to manage your proxy rentals.':'Register to access orders, wallet and support.',field('Email address','you@example.com','email')+field('Password','Enter password','password')+`<button class="btn primary" id="demoSubmit">${mode==='login'?'Login':'Create account'}</button><p class="modal-note">Preview only: authentication is not connected. Do not enter a real password.</p>`);document.getElementById('demoSubmit').onclick=()=>toast('Demo only — connect a secure authentication backend before launch.')}
-document.getElementById('loginBtn').onclick=()=>auth('login');document.getElementById('registerBtn').onclick=()=>auth('register');
-grid.addEventListener('click',e=>{if(e.target.matches('.rent-btn')){let p=products[+e.target.dataset.index];show('Rental request',`${p.ip} · ${duration.value} day(s) · ₹${p.price*+duration.value} per IP`,'<p class="modal-note">This is a front-end preview. No payment, IP allocation or order will be created.</p>'+field('Quantity','1','number')+field('Email address','you@example.com','email')+'<button class="btn primary" id="requestBtn">Continue</button>','RENT PROXY');document.getElementById('requestBtn').onclick=()=>toast('Demo request only — backend setup required.')}});
-document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{let t=b.dataset.panel;let map={orders:['My Orders','Your recent rental requests will appear here.'],wallet:['Wallet','Your balance and transaction ledger will appear here.'],support:['Help & Support','Send a support request to the team.']};let m=map[t];show(m[0],m[1],t==='support'?field('Email','you@example.com','email')+`<label class="field"><span>Message</span><textarea placeholder="How can we help?"></textarea></label><button class="btn primary" id="sendSupport">Send request</button><p class="modal-note">Preview only — support form is not connected.</p>`:'<p class="modal-note">Sign-in and database are not connected in this preview. No real account data is stored.</p>','CUSTOMER AREA');let s=document.getElementById('sendSupport');if(s)s.onclick=()=>toast('Support backend is not connected.')});
-document.getElementById('adminBtn').onclick=()=>show('Admin panel preview','Manage catalog, inventory and orders after secure admin authentication.','<p>• Add / edit proxy series<br>• Update price and available stock<br>• Review rental orders<br>• Manage wallet ledger<br>• Respond to support tickets</p><p class="modal-note">Admin access is not enabled. A protected server-side admin login and database must be configured before launch.</p>','ADMIN');
-document.getElementById('menuBtn').onclick=()=>document.getElementById('nav').classList.toggle('open');
-document.getElementById('year').textContent=new Date().getFullYear();
-let toastTimer;function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3000)}
+
+/* MEGAPROXY - Main JavaScript */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  // Product data
+  const products = [
+    {
+      name: "Basic Proxy",
+      description: "Reliable proxy connection",
+      price: 30,
+      stock: 15
+    },
+    {
+      name: "Standard Proxy",
+      description: "High speed connection",
+      price: 50,
+      stock: 20
+    },
+    {
+      name: "Premium Proxy",
+      description: "Premium speed and stability",
+      price: 80,
+      stock: 10
+    }
+  ];
+
+  // Toast notification
+  function toast(message) {
+    let box = document.getElementById("toast");
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "toast";
+      document.body.appendChild(box);
+    }
+
+    box.textContent = message;
+    box.style.cssText =
+      "position:fixed;bottom:25px;right:25px;background:#08b9f7;color:#001326;padding:14px 22px;border-radius:9px;z-index:99999;font-weight:bold;";
+
+    setTimeout(() => {
+      box.style.display = "none";
+    }, 3000);
+
+    box.style.display = "block";
+  }
+
+  // Create modal
+  function showModal(title, content) {
+    let modal = document.getElementById("megaproxyModal");
+
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "megaproxyModal";
+
+      modal.style.cssText =
+        "position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:99998;padding:20px;";
+
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+      <div style="background:#0b1b3d;color:white;padding:25px;border:1px solid #087eea;border-radius:15px;width:100%;max-width:420px;position:relative;">
+        <button id="modalClose" style="position:absolute;right:15px;top:12px;background:none;border:0;color:white;font-size:25px;cursor:pointer;">×</button>
+        <h2 style="margin-top:0;">${title}</h2>
+        ${content}
+      </div>
+    `;
+
+    modal.style.display = "flex";
+
+    document.getElementById("modalClose").onclick = function () {
+      modal.style.display = "none";
+    };
+
+    modal.onclick = function (event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    };
+  }
+
+  // Login
+  function login() {
+    showModal("Welcome Back", `
+      <form id="loginForm">
+        <label>Email Address</label>
+        <input type="email" required placeholder="Enter email"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <label>Password</label>
+        <input type="password" required placeholder="Enter password"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <button type="submit" style="width:100%;padding:13px;background:#08b9f7;color:#001326;border:0;border-radius:8px;font-weight:bold;">
+          Login
+        </button>
+
+        <p style="font-size:12px;color:#aabbd5;">
+          Demo only. Secure login backend is not connected.
+        </p>
+      </form>
+    `);
+
+    document.getElementById("loginForm").onsubmit = function (e) {
+      e.preventDefault();
+      toast("Login backend is not connected yet.");
+    };
+  }
+
+  // Registration
+  function register() {
+    showModal("Create Account", `
+      <form id="registerForm">
+        <label>Full Name</label>
+        <input required placeholder="Enter your name"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <label>Email Address</label>
+        <input type="email" required placeholder="Enter email"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <label>Password</label>
+        <input type="password" required placeholder="Create password"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <button type="submit" style="width:100%;padding:13px;background:#08b9f7;color:#001326;border:0;border-radius:8px;font-weight:bold;">
+          Create Account
+        </button>
+
+        <p style="font-size:12px;color:#aabbd5;">
+          Demo only. Account registration backend is not connected.
+        </p>
+      </form>
+    `);
+
+    document.getElementById("registerForm").onsubmit = function (e) {
+      e.preventDefault();
+      toast("Registration backend is not connected yet.");
+    };
+  }
+
+  // Login and signup buttons
+  const loginBtn = document.getElementById("loginBtn");
+  const registerBtn = document.getElementById("registerBtn");
+
+  if (loginBtn) {
+    loginBtn.addEventListener("click", login);
+  }
+
+  if (registerBtn) {
+    registerBtn.addEventListener("click", register);
+  }
+
+  // Close existing modal if present
+  const closeModal = document.getElementById("closeModal");
+
+  if (closeModal) {
+    closeModal.addEventListener("click", function () {
+      const modal = document.getElementById("authModal");
+      if (modal) modal.style.display = "none";
+    });
+  }
+
+  // Product search
+  const search = document.getElementById("search");
+
+  if (search) {
+    search.addEventListener("input", function () {
+      const query = search.value.toLowerCase();
+
+      document.querySelectorAll(".product-card").forEach(card => {
+        card.style.display =
+          card.textContent.toLowerCase().includes(query) ? "" : "none";
+      });
+    });
+  }
+
+  // Product rental buttons
+  document.addEventListener("click", function (event) {
+
+    const rentButton = event.target.closest(
+      ".rent-btn, .plan-btn, [data-rent]"
+    );
+
+    if (rentButton) {
+      const card = rentButton.closest(
+        ".product-card, .product, .plan-card"
+      );
+
+      const productName = card
+        ? card.querySelector("h3, h4, h2")?.textContent || "Proxy Plan"
+        : "Proxy Plan";
+
+      const priceText = card
+        ? card.querySelector(".price")?.textContent || "₹30"
+        : "₹30";
+
+      showModal("Rental Request", `
+        <p>Selected Plan: <b>${productName}</b></p>
+        <p>Price: <b>${priceText}</b></p>
+
+        <label>Quantity</label>
+        <input id="rentQuantity" type="number" min="1" value="1"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <label>Email Address</label>
+        <input id="rentEmail" type="email" placeholder="Enter email"
+          style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+
+        <button id="rentContinue" style="width:100%;padding:13px;background:#08b9f7;color:#001326;border:0;border-radius:8px;font-weight:bold;">
+          Continue
+        </button>
+
+        <p style="font-size:12px;color:#aabbd5;">
+          Demo only. Payment and proxy allocation are not connected.
+        </p>
+      `);
+
+      document.getElementById("rentContinue").onclick = function () {
+        const email = document.getElementById("rentEmail").value;
+
+        if (!email) {
+          toast("Please enter your email address.");
+          return;
+        }
+
+        toast("Rental backend is not connected yet.");
+      };
+    }
+
+    // Dashboard navigation
+    const panelButton = event.target.closest("[data-panel]");
+
+    if (panelButton) {
+      const panel = panelButton.dataset.panel;
+
+      const messages = {
+        orders: "Your rental orders will appear here.",
+        wallet: "Your wallet balance will appear here.",
+        support: "Contact support for assistance."
+      };
+
+      showModal(
+        panel.charAt(0).toUpperCase() + panel.slice(1),
+        `<p>${messages[panel] || "Section coming soon."}</p>`
+      );
+    }
+
+  });
+
+  // Admin preview
+  const adminBtn = document.getElementById("adminBtn");
+
+  if (adminBtn) {
+    adminBtn.addEventListener("click", function () {
+      showModal(
+        "Admin Panel",
+        "<p>Admin panel preview. Secure admin authentication and database are not connected.</p>"
+      );
+    });
+  }
+
+  // Mobile menu
+  const menuBtn = document.getElementById("menuBtn");
+  const nav = document.getElementById("nav");
+
+  if (menuBtn && nav) {
+    menuBtn.addEventListener("click", function () {
+      nav.classList.toggle("active");
+    });
+  }
+
+  // Current year
+  const year = document.getElementById("year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+
+  console.log("MEGAPROXY JavaScript loaded successfully.");
+
+});
