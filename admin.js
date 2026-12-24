@@ -1,0 +1,56 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const db = window.supabaseClient;
+  const $ = (id) => document.getElementById(id);
+  let currentUser = null;
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[c]));
+  const msg = (id, value) => { const el=$(id); if(el) el.textContent=value; };
+  const toast = (value) => { const el=$("toast"); if(el){el.textContent=value;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3500);} else alert(value); };
+
+  async function requireAdmin(user) {
+    const { data, error } = await db.rpc("is_megaproxy_admin");
+    if (error || data !== true) {
+      await db.auth.signOut();
+      currentUser=null; $("adminDashboard").hidden=true; $("adminLoginCard").hidden=false;
+      msg("adminLoginMessage", "Access denied. This account is not an authorized administrator.");
+      return false;
+    }
+    currentUser=user; $("adminLoginCard").hidden=true; $("adminDashboard").hidden=false;
+    $("adminIdentity").textContent="Signed in as "+(user.email||"Administrator");
+    await Promise.all([loadSettings(),loadPayments()]); return true;
+  }
+  async function loadSettings(){
+    const {data,error}=await db.from("payment_settings").select("upi_id,payee_name,instructions,qr_code_url").eq("id",1).single();
+    if(error){msg("adminSettingsMessage",error.message);return;}
+    $("adminUpiId").value=data.upi_id||""; $("adminPayeeName").value=data.payee_name||""; $("adminInstructions").value=data.instructions||""; $("adminQrUrl").value=data.qr_code_url||"";
+  }
+  $("paymentSettingsForm").addEventListener("submit",async e=>{
+    e.preventDefault(); msg("adminSettingsMessage","Saving...");
+    const values={upi_id:$("adminUpiId").value.trim(),payee_name:$("adminPayeeName").value.trim(),instructions:$("adminInstructions").value.trim(),qr_code_url:$("adminQrUrl").value.trim()||null,updated_at:new Date().toISOString()};
+    if(!values.upi_id||values.upi_id.startsWith("CHANGE-ME")){msg("adminSettingsMessage","Enter your real UPI ID.");return;}
+    const {error}=await db.from("payment_settings").update(values).eq("id",1);
+    if(error){msg("adminSettingsMessage",error.message);return;} msg("adminSettingsMessage","Payment settings saved."); toast("UPI settings updated.");
+  });
+  $("refreshAdminPayments").addEventListener("click",loadPayments);
+  async function loadPayments(){
+    const list=$("adminPaymentsList"); list.textContent="Loading payments...";
+    const {data,error}=await db.from("payment_submissions").select("id,order_id,user_id,amount,utr,status,admin_note,screenshot_url,created_at").order("created_at",{ascending:false});
+    if(error){list.textContent=error.message;return;} if(!data.length){list.textContent="No payment submissions.";return;}
+    list.innerHTML=data.map(p=>`<article class="card"><h3>Payment ₹${esc(p.amount)}</h3><p>Payment ID: ${esc(p.id)}</p><p>Order ID: ${esc(p.order_id)}</p><p>Customer ID: ${esc(p.user_id)}</p><p>UTR: ${esc(p.utr)}</p><p>Status: ${esc(p.status)}</p><p>${esc(new Date(p.created_at).toLocaleString())}</p><div class="admin-screenshot" data-path="${esc(p.screenshot_url||"")}"></div>${p.status==="pending"?`<input class="admin-note" data-note="${esc(p.id)}" placeholder="Admin note (optional)"><button class="btn-primary approve-payment" data-id="${esc(p.id)}">Approve</button> <button class="btn-outline reject-payment" data-id="${esc(p.id)}">Reject</button>`:`<p>Admin note: ${esc(p.admin_note||"-")}</p>`}</article>`).join("");
+    for(const el of list.querySelectorAll(".admin-screenshot")){const path=el.dataset.path;if(!path)continue;const {data:signed}=await db.storage.from("payment-screenshots").createSignedUrl(path,300);if(signed?.signedUrl){const a=document.createElement("a");a.href=signed.signedUrl;a.target="_blank";a.rel="noopener";a.textContent="View payment screenshot";el.appendChild(a);}}
+    list.querySelectorAll(".approve-payment").forEach(b=>b.addEventListener("click",()=>processPayment(b.dataset.id,"approve")));
+    list.querySelectorAll(".reject-payment").forEach(b=>b.addEventListener("click",()=>processPayment(b.dataset.id,"reject")));
+  }
+  async function processPayment(id,action){
+    const note=document.querySelector(`[data-note="${id}"]`)?.value.trim()||null;
+    if(!confirm(action==="approve"?"Verify money is received in your bank/UPI account before approval. Continue?":"Reject this payment submission?"))return;
+    const {data,error}=await db.rpc(action==="approve"?"admin_approve_payment":"admin_reject_payment",{p_payment_id:id,p_note:note});
+    if(error){toast(error.message);return;} toast(data||"Payment updated."); await loadPayments();
+  }
+  $("adminLoginForm").addEventListener("submit",async e=>{
+    e.preventDefault(); const button=$("adminLoginButton"); button.disabled=true; msg("adminLoginMessage","Checking admin access...");
+    const {data,error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
+    if(error){msg("adminLoginMessage",error.message);button.disabled=false;return;} await requireAdmin(data.user); button.disabled=false;
+  });
+  $("adminLogout").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;$("adminDashboard").hidden=true;$("adminLoginCard").hidden=false;$("adminLoginForm").reset();});
+  (async()=>{const {data}=await db.auth.getSession();if(data.session)await requireAdmin(data.session.user);})();
+});

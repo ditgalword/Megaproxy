@@ -418,173 +418,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Customer area never displays admin controls. Admin tools live in admin.html.
   async function checkAdmin() {
-    const { data, error } = await db.rpc("is_megaproxy_admin");
-    if (error || data !== true) {
-      $("adminNav").hidden = true;
-      $("adminPanel").hidden = true;
-      return;
-    }
-
-    $("adminNav").hidden = false;
-    $("adminPanel").hidden = false;
-    await loadAdminSettings();
-    await loadAdminPayments();
+    const nav = $("adminNav");
+    const panel = $("adminPanel");
+    if (nav) nav.hidden = true;
+    if (panel) panel.hidden = true;
   }
 
-  $("adminNav").addEventListener("click", () => {
-    $("adminPanel").scrollIntoView({ behavior: "smooth" });
-  });
-
-  async function loadAdminSettings() {
-    const { data, error } = await db
-      .from("payment_settings")
-      .select("*")
-      .eq("id", 1)
-      .single();
-
-    if (error) return setMessage("adminSettingsMessage", error.message);
-
-    $("adminUpiId").value = data.upi_id || "";
-    $("adminPayeeName").value = data.payee_name || "";
-    $("adminInstructions").value = data.instructions || "";
-    $("adminQrUrl").value = data.qr_code_url || "";
-  }
-
-  $("paymentSettingsForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    setMessage("adminSettingsMessage", "Saving settings...");
-
-    const values = {
-      upi_id: $("adminUpiId").value.trim(),
-      payee_name: $("adminPayeeName").value.trim(),
-      instructions: $("adminInstructions").value.trim(),
-      qr_code_url: $("adminQrUrl").value.trim() || null,
-      updated_at: new Date().toISOString()
-    };
-
-    if (!values.upi_id || values.upi_id.startsWith("CHANGE-ME")) {
-      return setMessage("adminSettingsMessage", "Enter your real UPI ID.");
-    }
-
-    const { error } = await db
-      .from("payment_settings")
-      .update(values)
-      .eq("id", 1);
-
-    if (error) {
-      setMessage("adminSettingsMessage", error.message);
-      return;
-    }
-
-    await loadPaymentSettings();
-    setMessage("adminSettingsMessage", "Payment settings saved.");
-    toast("UPI settings updated.");
-  });
-
-  $("refreshAdminPayments").addEventListener("click", loadAdminPayments);
-
-  async function loadAdminPayments() {
-    if (!currentUser) return;
-
-    const list = $("adminPaymentsList");
-    list.textContent = "Loading payments...";
-
-    const { data, error } = await db
-      .from("payment_submissions")
-      .select("id,order_id,user_id,amount,utr,status,admin_note,screenshot_url,created_at")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      list.textContent = error.message;
-      return;
-    }
-
-    if (!data.length) {
-      list.textContent = "No payment submissions.";
-      return;
-    }
-
-    list.innerHTML = data.map((p) => `
-      <article class="card">
-        <h3>Payment ₹${escapeHTML(p.amount)}</h3>
-        <p>Payment ID: ${escapeHTML(p.id)}</p>
-        <p>Order ID: ${escapeHTML(p.order_id)}</p>
-        <p>Customer ID: ${escapeHTML(p.user_id)}</p>
-        <p>UTR: ${escapeHTML(p.utr)}</p>
-        <p>Status: ${escapeHTML(p.status)}</p>
-        <p>${escapeHTML(new Date(p.created_at).toLocaleString())}</p>
-        <div class="admin-screenshot" data-path="${escapeHTML(p.screenshot_url || "")}"></div>
-        ${p.status === "pending" ? `
-          <input class="admin-note" data-note="${escapeHTML(p.id)}" placeholder="Admin note (optional)">
-          <button class="btn-primary approve-payment" data-id="${escapeHTML(p.id)}">Approve</button>
-          <button class="btn-outline reject-payment" data-id="${escapeHTML(p.id)}">Reject</button>
-        ` : `<p>Admin note: ${escapeHTML(p.admin_note || "-")}</p>`}
-      </article>
-    `).join("");
-
-    for (const el of list.querySelectorAll(".admin-screenshot")) {
-      const path = el.dataset.path;
-      if (!path) continue;
-
-      const { data: signed, error: signedError } = await db.storage
-        .from("payment-screenshots")
-        .createSignedUrl(path, 300);
-
-      if (!signedError && signed?.signedUrl) {
-        const link = document.createElement("a");
-        link.href = signed.signedUrl;
-        link.target = "_blank";
-        link.rel = "noopener";
-        link.textContent = "View payment screenshot";
-        el.appendChild(link);
-      }
-    }
-
-    list.querySelectorAll(".approve-payment").forEach((button) => {
-      button.addEventListener("click", () =>
-        processAdminPayment(button.dataset.id, "approve")
-      );
-    });
-
-    list.querySelectorAll(".reject-payment").forEach((button) => {
-      button.addEventListener("click", () =>
-        processAdminPayment(button.dataset.id, "reject")
-      );
-    });
-  }
-
-  async function processAdminPayment(paymentId, action) {
-    const noteInput = document.querySelector(`[data-note="${paymentId}"]`);
-    const note = noteInput?.value.trim() || null;
-
-    const confirmed = confirm(
-      action === "approve"
-        ? "Have you verified this payment in your bank/UPI account? Approve only if money is received."
-        : "Reject this payment submission?"
-    );
-
-    if (!confirmed) return;
-
-    const functionName = action === "approve"
-      ? "admin_approve_payment"
-      : "admin_reject_payment";
-
-    const { data, error } = await db.rpc(functionName, {
-      p_payment_id: paymentId,
-      p_note: note
-    });
-
-    if (error) {
-      toast(error.message);
-      return;
-    }
-
-    toast(data || "Payment updated.");
-    await loadAdminPayments();
-    await loadOrders();
-    await loadMyPayments();
-  }
+  // Legacy admin handlers are intentionally disabled on the customer page.
+  const legacyAdminForm = $("paymentSettingsForm");
+  if (legacyAdminForm) legacyAdminForm.addEventListener("submit", (event) => event.preventDefault());
+  const legacyRefreshButton = $("refreshAdminPayments");
+  if (legacyRefreshButton) legacyRefreshButton.disabled = true;
 
   async function start() {
     if (!db) {

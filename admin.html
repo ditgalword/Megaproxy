@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MEGAPROXY secure administrator portal">
+  <title>MEGAPROXY | Admin Login</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="index.html"><span class="brand-icon">◉</span><span>MEGA<span class="cyan">PROXY</span><small>ADMINISTRATOR PORTAL</small></span></a><div class="top-actions"><a class="btn-outline" href="index.html">Customer Website</a></div></header>
+  <main class="section" style="max-width:1000px;margin:40px auto;padding:20px">
+    <section class="card" id="adminLoginCard" style="max-width:480px;margin:30px auto">
+      <h1>Admin Login</h1><p>Authorized administrators only.</p>
+      <form id="adminLoginForm"><label for="adminEmail">Admin Email</label><input id="adminEmail" type="email" autocomplete="username" required><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn-primary" id="adminLoginButton" type="submit">Login as Admin</button></form>
+      <p id="adminLoginMessage" role="status"></p>
+    </section>
+    <section id="adminDashboard" hidden>
+      <div class="card"><h1>MEGAPROXY Admin Dashboard</h1><p id="adminIdentity"></p><button class="btn-outline" id="adminLogout" type="button">Logout</button></div>
+      <section class="card"><h2>Payment Settings</h2><form id="paymentSettingsForm"><label for="adminUpiId">UPI ID</label><input id="adminUpiId" type="text" placeholder="yourname@bank" required><label for="adminPayeeName">Payee Name</label><input id="adminPayeeName" type="text" placeholder="MEGAPROXY"><label for="adminInstructions">Payment Instructions</label><textarea id="adminInstructions" rows="3"></textarea><label for="adminQrUrl">QR Code Image URL (optional)</label><input id="adminQrUrl" type="url" placeholder="https://example.com/qr.png"><button class="btn-primary" type="submit">Save Payment Settings</button></form><p id="adminSettingsMessage" role="status"></p></section>
+      <section class="card"><h2>Payment Submissions</h2><button id="refreshAdminPayments" type="button" class="btn-outline">Refresh Payments</button><div id="adminPaymentsList">Loading...</div></section>
+    </section>
+  </main><div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.supabaseClient=window.supabase.createClient("https://ekojjsodpycadxjbhaga.supabase.co","sb_publishable_c3C3QcY62hgaeUM0pgbNjA_Y8FemvX6");</script><script src="admin.js"></script>
+</body></html>
