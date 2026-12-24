@@ -1,4 +1,4 @@
-# SADRE OFFICIAL — Proxy Rental Website Starter
+# MEGAPROXY — Proxy Rental Website Starter
 
 This is a responsive front-end starter inspired by the screenshot supplied in chat.
 
