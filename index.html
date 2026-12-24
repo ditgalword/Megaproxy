@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SADRE OFFICIAL — premium short-term proxy IP rentals.">
+<title>SADRE OFFICIAL | Rent Proxy IP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topline"><span>⚡ Instant digital delivery</span><span>Premium IP rental marketplace</span><span class="status"><i></i> Service information</span></div>
+<header class="header">
+  <a class="brand" href="#"><span class="brand-mark">S</span><span><b>SADRE OFFICIAL</b><small>PREMIUM IP & VPS PROVIDER</small></span></a>
+  <button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button>
+  <nav id="nav">
+    <a class="active" href="#home">Home</a>
+    <a href="#products">Products⌄</a>
+    <a href="#how">How it works</a>
+    <a href="#orders">Orders</a>
+    <a href="#wallet">Wallet</a>
+    <a href="#support">Help & Support</a>
+  </nav>
+  <div class="head-actions"><button class="btn light" id="loginBtn">Login</button><button class="btn primary" id="registerBtn">Sign up</button></div>
+</header>
+<main>
+<section class="hero" id="home">
+ <div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> PREMIUM PROXY RENTAL</div>
+  <h1>Rent the right IP.<br><em>Get connected.</em></h1>
+  <p>Browse available proxy IP series, compare rental options and manage your orders from one simple dashboard.</p>
+  <div class="hero-actions"><a class="btn primary large" href="#products">Explore Proxy IPs <b>→</b></a><a class="btn outline large" href="#how">How it works</a></div>
+  <div class="trust"><span>✓ Clear pricing</span><span>✓ Order tracking</span><span>✓ Support desk</span></div>
+ </div>
+ <div class="hero-art"><div class="orb"></div><div class="server-card"><div class="server-top"><span class="mini-logo">S</span><span class="live"><i></i> NETWORK READY</span></div><div class="globe">◎</div><div class="server-stack"><span></span><span></span><span></span></div><b>PROXY IP NETWORK</b><small>Secure • Flexible • On demand</small><div class="ip-pill">IP SERIES <strong>01 / 08</strong></div></div><div class="float-tag tag-one">◈ Multiple IP series</div><div class="float-tag tag-two">↗ Simple rental flow</div></div>
+</section>
+<section class="stats"><div><b>Flexible</b><span>Rental durations</span></div><div><b>Transparent</b><span>Displayed pricing</span></div><div><b>Centralized</b><span>Order management</span></div><div><b>Responsive</b><span>Mobile-ready design</span></div></section>
+<section class="section" id="products">
+ <div class="section-head"><div><div class="eyebrow blue">AVAILABLE CATALOG</div><h2>Rent Proxy IP Series</h2><p>Choose a series to view its rental details.</p></div><div class="filters"><label class="search">⌕ <input id="search" placeholder="Search IP, city or series"></label><select id="duration"><option value="1">1 Day</option><option value="2">2 Days</option><option value="4">4 Days</option><option value="6">6 Days</option></select></div></div>
+ <div class="notice">Demo catalog: sample products and prices are shown for layout preview. Replace them with your verified inventory before accepting orders.</div>
+ <div class="product-grid" id="productGrid"></div>
+</section>
+<section class="how section" id="how"><div class="section-head"><div><div class="eyebrow blue">SIMPLE PROCESS</div><h2>How renting works</h2><p>A clear journey from selection to delivery.</p></div></div><div class="steps"><article><span>01</span><h3>Choose a series</h3><p>Review the IP series, location and rental duration.</p></article><article><span>02</span><h3>Place your request</h3><p>Sign in and submit a rental request with the required details.</p></article><article><span>03</span><h3>Track your order</h3><p>Follow order status and contact support if you need help.</p></article></div></section>
+<section class="dashboard section"><div class="section-head"><div><div class="eyebrow blue">CUSTOMER AREA</div><h2>Your account, in one place</h2><p>Sign in to view account sections. This preview does not store real customer data.</p></div></div><div class="dash-grid">
+ <article id="orders"><div class="dash-icon">▤</div><h3>My Orders</h3><p>Review rental requests and delivery status.</p><button class="text-btn" data-panel="orders">View orders →</button></article>
+ <article id="wallet"><div class="dash-icon">◉</div><h3>Wallet</h3><p>See your balance and transaction history.</p><button class="text-btn" data-panel="wallet">Open wallet →</button></article>
+ <article id="support"><div class="dash-icon">✉</div><h3>Help & Support</h3><p>Get assistance with rental questions.</p><button class="text-btn" data-panel="support">Contact support →</button></article>
+ <article><div class="dash-icon">⚙</div><h3>Admin Panel</h3><p>Manage products, stock, orders and customer requests.</p><button class="text-btn" id="adminBtn">Admin preview →</button></article>
+</div></section>
+</main>
+<footer><div class="brand"><span class="brand-mark">S</span><span><b>SADRE OFFICIAL</b><small>PREMIUM IP & VPS PROVIDER</small></span></div><p>© <span id="year"></span> SADRE OFFICIAL. All rights reserved.</p><div><a href="#support">Support</a><a href="#products">Products</a></div></footer>
+<div class="modal-backdrop" id="modal"><div class="modal"><button class="close" id="closeModal">×</button><div class="eyebrow blue" id="modalEyebrow">ACCOUNT</div><h2 id="modalTitle">Welcome back</h2><p id="modalDesc">Sign in to continue.</p><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
