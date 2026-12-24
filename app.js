@@ -1,504 +1,616 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-  // =====================================
-  // MEGAPROXY - MAIN APPLICATION
-  // =====================================
+  const db = window.supabaseClient;
 
-  const supabaseClient = window.supabaseClient;
-
-  const publicSite = document.getElementById("publicSite");
-  const dashboard = document.getElementById("dashboard");
-  const authModal = document.getElementById("authModal");
-  const authForm = document.getElementById("authForm");
-
-  const authTitle = document.getElementById("authTitle");
-  const authMessage = document.getElementById("authMessage");
-  const authStatus = document.getElementById("authStatus");
-  const authSwitch = document.getElementById("authSwitch");
-
-  const emailInput = document.getElementById("email");
-  const passwordInput = document.getElementById("password");
-
-  const loginBtn = document.getElementById("loginBtn");
-  const registerBtn = document.getElementById("registerBtn");
-  const logoutBtn = document.getElementById("logoutBtn");
-  const closeModal = document.getElementById("closeModal");
-
-  const authSubmit = authForm?.querySelector(
-    'button[type="submit"]'
-  );
-
+  const $ = (id) => document.getElementById(id);
   let authMode = "login";
   let currentUser = null;
+  let selectedOrder = null;
+  let paymentSettings = null;
+  let toastTimer = null;
 
-  // =====================================
-  // TOAST MESSAGE
-  // =====================================
+  const escapeHTML = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#039;"
+    })[c]);
 
-  function showToast(message) {
-    const toast = document.getElementById("toast");
-
-    if (!toast) {
-      alert(message);
-      return;
-    }
-
-    toast.textContent = message;
-    toast.classList.add("show");
-
-    setTimeout(() => {
-      toast.classList.remove("show");
-    }, 3500);
+  function toast(message) {
+    const el = $("toast");
+    if (!el) return alert(message);
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
   }
 
-  // =====================================
-  // AUTH MODAL
-  // =====================================
+  function setMessage(id, message) {
+    const el = $(id);
+    if (el) el.textContent = message;
+  }
 
   function openAuth(mode) {
-    if (!authModal || !authForm) return;
-
     authMode = mode;
-    authModal.hidden = false;
-    authForm.reset();
+    $("authModal").hidden = false;
+    $("authForm").reset();
+    setMessage("authStatus", "");
 
-    if (authStatus) authStatus.textContent = "";
+    $("authTitle").textContent =
+      mode === "login" ? "MEGAPROXY Login" : "Create MEGAPROXY Account";
+    $("authMessage").textContent =
+      mode === "login" ? "Login to your account." : "Register with your email and password.";
+    $("authSubmit").textContent =
+      mode === "login" ? "Login" : "Create Account";
 
-    if (mode === "login") {
-      if (authTitle) authTitle.textContent = "MEGAPROXY Login";
-      if (authMessage) {
-        authMessage.textContent = "Login to your account.";
-      }
-      if (authSubmit) authSubmit.textContent = "Login";
-
-      if (authSwitch) {
-        authSwitch.innerHTML =
-          'Don\'t have an account? <button id="switchToRegister" type="button">Create account</button>';
-      }
-    } else {
-      if (authTitle) {
-        authTitle.textContent = "Create MEGAPROXY Account";
-      }
-      if (authMessage) {
-        authMessage.textContent =
-          "Register with your email and password.";
-      }
-      if (authSubmit) authSubmit.textContent = "Create Account";
-
-      if (authSwitch) {
-        authSwitch.innerHTML =
-          'Already have an account? <button id="switchToLogin" type="button">Login</button>';
-      }
-    }
+    $("authSwitch").innerHTML = mode === "login"
+      ? 'Don\'t have an account? <button id="switchToRegister" type="button">Create account</button>'
+      : 'Already have an account? <button id="switchToLogin" type="button">Login</button>';
   }
 
   function closeAuth() {
-    if (authModal) authModal.hidden = true;
-    if (authStatus) authStatus.textContent = "";
+    $("authModal").hidden = true;
   }
 
-  // =====================================
-  // DASHBOARD
-  // =====================================
-
-  function showDashboard(user) {
-    currentUser = user;
-
-    if (publicSite) publicSite.hidden = true;
-    if (dashboard) dashboard.hidden = false;
-
-    closeAuth();
-
-    if (loginBtn) loginBtn.hidden = true;
-    if (registerBtn) registerBtn.hidden = true;
-    if (logoutBtn) logoutBtn.hidden = false;
-
-    const userEmail = document.getElementById("userEmail");
-
-    if (userEmail) {
-      userEmail.textContent = user?.email || "Your account";
-    }
-
-    window.scrollTo(0, 0);
-
-    loadOrders();
-  }
-
-  function showPublicSite() {
+  function showPublic() {
     currentUser = null;
-
-    if (dashboard) dashboard.hidden = true;
-    if (publicSite) publicSite.hidden = false;
-
+    $("publicSite").hidden = false;
+    $("dashboard").hidden = true;
+    $("loginBtn").hidden = false;
+    $("registerBtn").hidden = false;
+    $("logoutBtn").hidden = true;
+    $("adminNav").hidden = true;
+    $("adminPanel").hidden = true;
     closeAuth();
-
-    if (loginBtn) loginBtn.hidden = false;
-    if (registerBtn) registerBtn.hidden = false;
-    if (logoutBtn) logoutBtn.hidden = true;
-
-    window.scrollTo(0, 0);
   }
 
-  // =====================================
-  // AUTH BUTTONS
-  // =====================================
+  async function showDashboard(user) {
+    currentUser = user;
+    $("publicSite").hidden = true;
+    $("dashboard").hidden = false;
+    $("loginBtn").hidden = true;
+    $("registerBtn").hidden = true;
+    $("logoutBtn").hidden = false;
+    $("userEmail").textContent = user.email || "Your account";
+    closeAuth();
 
-  loginBtn?.addEventListener("click", () => {
-    openAuth("login");
+    await Promise.all([
+      loadOrders(),
+      loadPaymentSettings(),
+      loadMyPayments(),
+      loadWallet()
+    ]);
+
+    await checkAdmin();
+  }
+
+  $("loginBtn").addEventListener("click", () => openAuth("login"));
+  $("registerBtn").addEventListener("click", () => openAuth("signup"));
+  $("closeModal").addEventListener("click", closeAuth);
+
+  $("authModal").addEventListener("click", (event) => {
+    if (event.target === $("authModal")) closeAuth();
   });
 
-  registerBtn?.addEventListener("click", () => {
-    openAuth("signup");
+  $("authSwitch").addEventListener("click", (event) => {
+    if (event.target.id === "switchToRegister") openAuth("signup");
+    if (event.target.id === "switchToLogin") openAuth("login");
   });
 
-  closeModal?.addEventListener("click", closeAuth);
-
-  authModal?.addEventListener("click", (event) => {
-    if (event.target === authModal) {
-      closeAuth();
-    }
-  });
-
-  authSwitch?.addEventListener("click", (event) => {
-    if (event.target.id === "switchToRegister") {
-      openAuth("signup");
-    }
-
-    if (event.target.id === "switchToLogin") {
-      openAuth("login");
-    }
-  });
-
-  // =====================================
-  // LOGIN / SIGNUP
-  // =====================================
-
-  authForm?.addEventListener("submit", async (event) => {
+  $("authForm").addEventListener("submit", async (event) => {
     event.preventDefault();
+    const email = $("email").value.trim();
+    const password = $("password").value;
 
-    if (!supabaseClient) {
-      if (authStatus) {
-        authStatus.textContent =
-          "Supabase connection not found. Check index.html.";
-      }
-      return;
-    }
+    if (!db) return setMessage("authStatus", "Database connection unavailable.");
+    if (password.length < 6) return setMessage("authStatus", "Password must be at least 6 characters.");
 
-    const email = emailInput?.value.trim();
-    const password = passwordInput?.value;
-
-    if (!email || !password) {
-      if (authStatus) {
-        authStatus.textContent = "Enter email and password.";
-      }
-      return;
-    }
-
-    if (password.length < 6) {
-      if (authStatus) {
-        authStatus.textContent =
-          "Password must be at least 6 characters.";
-      }
-      return;
-    }
-
-    if (authSubmit) authSubmit.disabled = true;
-    if (authStatus) authStatus.textContent = "Please wait...";
+    $("authSubmit").disabled = true;
+    setMessage("authStatus", "Please wait...");
 
     try {
       if (authMode === "signup") {
-        const { data, error } =
-          await supabaseClient.auth.signUp({
-            email,
-            password
-          });
-
+        const { data, error } = await db.auth.signUp({ email, password });
         if (error) throw error;
 
         if (data.session) {
-          showDashboard(data.user);
-          showToast("Account created successfully!");
+          await showDashboard(data.user);
+          toast("Account created successfully.");
         } else {
-          if (authStatus) {
-            authStatus.textContent =
-              "Account created. Please login. If email confirmation is enabled, confirm your email first.";
-          }
+          setMessage("authStatus", "Account created. Please login. Email confirmation may be required by your Supabase settings.");
         }
       } else {
-        const { data, error } =
-          await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-
-        showDashboard(data.user);
-        showToast("Login successful!");
+        await showDashboard(data.user);
+        toast("Login successful.");
       }
     } catch (error) {
-      console.error("Authentication error:", error);
-
-      if (authStatus) {
-        authStatus.textContent =
-          error.message || "Authentication failed.";
-      }
+      setMessage("authStatus", error.message || "Authentication failed.");
     } finally {
-      if (authSubmit) authSubmit.disabled = false;
+      $("authSubmit").disabled = false;
     }
   });
 
-  // =====================================
-  // LOGOUT
-  // =====================================
+  $("logoutBtn").addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+    if (error) return toast(error.message);
+    showPublic();
+    toast("Logged out.");
+  });
 
-  logoutBtn?.addEventListener("click", async () => {
-    if (!supabaseClient) {
-      showToast("Supabase connection not found.");
-      return;
-    }
+  async function loadOrders() {
+    if (!currentUser) return;
 
-    const { error } = await supabaseClient.auth.signOut();
+    const list = $("ordersList");
+    list.textContent = "Loading orders...";
+
+    const { data, error } = await db
+      .from("proxy_orders")
+      .select("id,plan_id,amount,status,payment_status,created_at")
+      .order("created_at", { ascending: false });
 
     if (error) {
-      showToast(error.message);
+      list.textContent = error.message;
       return;
     }
 
-    showPublicSite();
-    showToast("Logged out successfully.");
-  });
+    $("totalOrderCount").textContent = data.length;
 
-  // =====================================
-  // BUY PROXY - CREATE ORDER
-  // =====================================
+    if (!data.length) {
+      list.textContent = "No orders yet.";
+      return;
+    }
 
-  function getPlanId(planName) {
-    const name = String(planName || "").toLowerCase();
+    list.innerHTML = data.map((order) => `
+      <article class="card order-item">
+        <h3>${escapeHTML(order.plan_id.toUpperCase())} Proxy</h3>
+        <p>Order: ${escapeHTML(order.id)}</p>
+        <p>Amount: ₹${escapeHTML(order.amount)}</p>
+        <p>Order status: ${escapeHTML(order.status)}</p>
+        <p>Payment: ${escapeHTML(order.payment_status)}</p>
+        <p>${escapeHTML(new Date(order.created_at).toLocaleString())}</p>
+        ${order.payment_status !== "paid" ? `
+          <button class="btn-primary pay-order" data-order="${escapeHTML(order.id)}">Pay Now</button>
+        ` : `<span>Payment confirmed</span>`}
+      </article>
+    `).join("");
 
-    if (name.includes("basic")) return "basic";
-    if (name.includes("standard")) return "standard";
-    if (name.includes("premium")) return "premium";
-
-    return null;
+    list.querySelectorAll(".pay-order").forEach((button) => {
+      button.addEventListener("click", () => {
+        const order = data.find((item) => item.id === button.dataset.order);
+        if (order) openPayment(order);
+      });
+    });
   }
 
   document.querySelectorAll("[data-plan]").forEach((button) => {
-    const originalText = button.textContent.trim();
-
     button.addEventListener("click", async () => {
-      if (!supabaseClient) {
-        showToast("Database connection not found.");
+      if (!currentUser) {
+        openAuth("login");
+        toast("Please login before ordering.");
         return;
       }
 
-      const planId = getPlanId(button.dataset.plan);
+      const plan = button.dataset.plan.toLowerCase();
+      const planId = plan.includes("basic") ? "basic"
+        : plan.includes("standard") ? "standard"
+        : plan.includes("premium") ? "premium" : null;
 
-      if (!planId) {
-        showToast("Invalid proxy plan.");
-        return;
-      }
+      if (!planId) return toast("Unknown plan.");
 
+      button.disabled = true;
       try {
-        const { data: sessionData, error: sessionError } =
-          await supabaseClient.auth.getSession();
-
-        if (sessionError) throw sessionError;
-
-        if (!sessionData.session) {
-          showToast("Please login before ordering.");
-          openAuth("login");
-          return;
-        }
-
-        button.disabled = true;
-        button.textContent = "Please wait...";
-
-        const { data, error } = await supabaseClient.rpc(
-          "create_proxy_order",
-          { p_plan: planId }
-        );
-
+        const { data, error } = await db.rpc("create_proxy_order", {
+          p_plan: planId
+        });
         if (error) throw error;
-
-        showToast("Order created successfully! Order ID: " + data);
 
         await loadOrders();
 
+        const { data: order, error: orderError } = await db
+          .from("proxy_orders")
+          .select("id,plan_id,amount,status,payment_status,created_at")
+          .eq("id", data)
+          .single();
+
+        if (orderError) throw orderError;
+
+        openPayment(order);
+        toast("Order created. Complete your UPI payment.");
       } catch (error) {
-        console.error("Order creation error:", error);
-        showToast(error.message || "Order creation failed.");
+        toast(error.message || "Could not create order.");
       } finally {
         button.disabled = false;
-        button.textContent = originalText;
       }
     });
   });
 
-  // =====================================
-  // MY ORDERS
-  // =====================================
+  async function loadPaymentSettings() {
+    const { data, error } = await db
+      .from("payment_settings")
+      .select("upi_id,payee_name,instructions,qr_code_url,is_active")
+      .eq("id", 1)
+      .single();
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => {
-      const entities = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      };
-
-      return entities[char];
-    });
-  }
-
-  function getOrdersContainer() {
-    const section = document.getElementById("orders");
-
-    if (!section) return null;
-
-    let container = document.getElementById("ordersList");
-
-    if (!container) {
-      container = document.createElement("div");
-      container.id = "ordersList";
-      section.appendChild(container);
+    if (error) {
+      console.error("Payment settings:", error);
+      paymentSettings = null;
+      return;
     }
-
-    return container;
+    paymentSettings = data;
   }
 
-  async function loadOrders() {
-    if (!supabaseClient || !currentUser) return;
+  function openPayment(order) {
+    selectedOrder = order;
+    const area = $("paymentArea");
+    area.hidden = false;
 
-    const container = getOrdersContainer();
+    $("paymentAmount").textContent = "₹" + Number(order.amount).toFixed(2);
+    $("paymentOrderId").textContent = order.id;
+    $("paymentForm").reset();
+    setMessage("paymentMessage", "");
 
-    if (!container) return;
-
-    container.innerHTML = "<p>Loading your orders...</p>";
-
-    try {
-      const { data, error } = await supabaseClient
-        .from("proxy_orders")
-        .select(
-          "id, plan_id, amount, status, payment_status, created_at"
-        )
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      if (!data || data.length === 0) {
-        container.innerHTML =
-          "<p>No orders yet. Select a proxy plan to create your first order.</p>";
-        return;
-      }
-
-      container.innerHTML = data.map((order) => {
-        const date = new Date(order.created_at).toLocaleString();
-
-        return `
-          <article class="card order-item">
-            <h3>${escapeHTML(order.plan_id.toUpperCase())} Proxy</h3>
-            <p>Order ID: ${escapeHTML(order.id)}</p>
-            <p>Amount: ₹${escapeHTML(order.amount)}</p>
-            <p>Order Status: ${escapeHTML(order.status)}</p>
-            <p>Payment Status: ${escapeHTML(order.payment_status)}</p>
-            <p>Created: ${escapeHTML(date)}</p>
-          </article>
-        `;
-      }).join("");
-
-    } catch (error) {
-      console.error("Orders loading error:", error);
-
-      container.innerHTML =
-        "<p>Unable to load orders. Please refresh and try again.</p>";
-    }
-  }
-
-  // =====================================
-  // MY PROXIES
-  // =====================================
-
-  function showProxyMessage() {
-    const section = document.getElementById("myProxies");
-
-    if (!section || !currentUser) return;
-
-    const message = section.querySelector(".proxy-info");
-
-    if (message) {
-      message.textContent =
-        "Your proxy will appear here after payment verification and actual proxy allocation.";
-    }
-  }
-
-  // =====================================
-  // AUTH SESSION CHECK
-  // =====================================
-
-  async function checkLogin() {
-    if (!supabaseClient) {
-      console.error("Supabase client not found.");
-      showPublicSite();
+    if (!paymentSettings || !paymentSettings.is_active ||
+        !paymentSettings.upi_id ||
+        paymentSettings.upi_id.startsWith("CHANGE-ME")) {
+      $("paymentUpiId").textContent = "UPI not configured yet";
+      $("paymentQr").style.display = "none";
+      $("upiPayLink").hidden = true;
+      $("copyUpiBtn").disabled = true;
+      setMessage("paymentInstructions", "Payment details are not configured yet. Please contact support.");
+      area.scrollIntoView({ behavior: "smooth" });
       return;
     }
 
+    $("copyUpiBtn").disabled = false;
+    $("paymentUpiId").textContent = paymentSettings.upi_id;
+    $("paymentInstructions").textContent =
+      paymentSettings.instructions || "Pay using any UPI app.";
+
+    const params = new URLSearchParams({
+      pa: paymentSettings.upi_id,
+      pn: paymentSettings.payee_name || "MEGAPROXY",
+      am: Number(order.amount).toFixed(2),
+      cu: "INR",
+      tn: "MEGAPROXY Order " + order.id
+    });
+    const upiLink = "upi://pay?" + params.toString();
+
+    $("upiPayLink").href = upiLink;
+    $("upiPayLink").hidden = false;
+
+    const qr = $("paymentQr");
+    qr.src = paymentSettings.qr_code_url ||
+      "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" +
+      encodeURIComponent(upiLink);
+    qr.style.display = "block";
+    qr.onerror = () => {
+      qr.style.display = "none";
+      setMessage("paymentMessage", "QR image could not load. Use the UPI ID or UPI app link.");
+    };
+
+    area.scrollIntoView({ behavior: "smooth" });
+  }
+
+  $("copyUpiBtn").addEventListener("click", async () => {
+    if (!paymentSettings?.upi_id) return;
     try {
-      const { data, error } =
-        await supabaseClient.auth.getSession();
+      await navigator.clipboard.writeText(paymentSettings.upi_id);
+      toast("UPI ID copied.");
+    } catch {
+      toast("Please copy the UPI ID manually.");
+    }
+  });
+
+  $("paymentForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser || !selectedOrder) {
+      return setMessage("paymentMessage", "Select an order first.");
+    }
+
+    const utr = $("paymentUtr").value.trim();
+    const file = $("paymentScreenshot").files[0];
+
+    if (utr.length < 6) {
+      return setMessage("paymentMessage", "Enter a valid UTR / transaction reference.");
+    }
+
+    const submit = $("paymentSubmitBtn");
+    submit.disabled = true;
+    setMessage("paymentMessage", "Submitting payment details...");
+
+    try {
+      let screenshotPath = null;
+
+      if (file) {
+        const allowed = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowed.includes(file.type)) {
+          throw new Error("Upload JPG, PNG or WEBP image only.");
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Screenshot must be 5 MB or smaller.");
+        }
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        screenshotPath = `${currentUser.id}/${selectedOrder.id}/${Date.now()}-${safeName}`;
+
+        const { error: uploadError } = await db.storage
+          .from("payment-screenshots")
+          .upload(screenshotPath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+          });
+
+        if (uploadError) throw uploadError;
+      }
+
+      const { data: paymentId, error } = await db.rpc(
+        "submit_proxy_payment",
+        {
+          p_order_id: selectedOrder.id,
+          p_utr: utr
+        }
+      );
 
       if (error) throw error;
 
-      if (data.session) {
-        showDashboard(data.session.user);
-        showProxyMessage();
-      } else {
-        showPublicSite();
+      if (screenshotPath) {
+        const { error: updateError } = await db
+          .from("payment_submissions")
+          .update({ screenshot_url: screenshotPath })
+          .eq("id", paymentId);
+
+        // Upload path remains stored in the private bucket.
+        // If the update is blocked by RLS, the UTR submission is still recorded.
+        if (updateError) {
+          console.warn("Screenshot path update was blocked:", updateError.message);
+        }
       }
+
+      setMessage("paymentMessage", "Payment details submitted. Admin will verify your payment.");
+      $("paymentForm").reset();
+      await loadMyPayments();
+      await loadOrders();
     } catch (error) {
-      console.error("Session error:", error);
-      showPublicSite();
+      setMessage("paymentMessage", error.message || "Payment submission failed.");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  async function loadMyPayments() {
+    if (!currentUser) return;
+
+    const list = $("myPaymentsList");
+    const { data, error } = await db
+      .from("payment_submissions")
+      .select("id,order_id,amount,utr,status,admin_note,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+
+    list.innerHTML = data.length ? data.map((p) => `
+      <article class="card">
+        <p>Payment ID: ${escapeHTML(p.id)}</p>
+        <p>Order: ${escapeHTML(p.order_id)}</p>
+        <p>Amount: ₹${escapeHTML(p.amount)}</p>
+        <p>UTR: ${escapeHTML(p.utr)}</p>
+        <p>Status: ${escapeHTML(p.status)}</p>
+        <p>Admin Note: ${escapeHTML(p.admin_note || "-")}</p>
+      </article>
+    `).join("") : "<p>No payment submissions yet.</p>";
+  }
+
+  async function loadWallet() {
+    const { data, error } = await db
+      .from("wallets")
+      .select("balance")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (!error && data) {
+      $("walletBalance").textContent = "₹" + Number(data.balance).toFixed(2);
     }
   }
 
-  if (supabaseClient) {
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (session) {
-        showDashboard(session.user);
-        showProxyMessage();
-      } else {
-        showPublicSite();
+  async function checkAdmin() {
+    const { data, error } = await db.rpc("is_megaproxy_admin");
+    if (error || data !== true) {
+      $("adminNav").hidden = true;
+      $("adminPanel").hidden = true;
+      return;
+    }
+
+    $("adminNav").hidden = false;
+    $("adminPanel").hidden = false;
+    await loadAdminSettings();
+    await loadAdminPayments();
+  }
+
+  $("adminNav").addEventListener("click", () => {
+    $("adminPanel").scrollIntoView({ behavior: "smooth" });
+  });
+
+  async function loadAdminSettings() {
+    const { data, error } = await db
+      .from("payment_settings")
+      .select("*")
+      .eq("id", 1)
+      .single();
+
+    if (error) return setMessage("adminSettingsMessage", error.message);
+
+    $("adminUpiId").value = data.upi_id || "";
+    $("adminPayeeName").value = data.payee_name || "";
+    $("adminInstructions").value = data.instructions || "";
+    $("adminQrUrl").value = data.qr_code_url || "";
+  }
+
+  $("paymentSettingsForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setMessage("adminSettingsMessage", "Saving settings...");
+
+    const values = {
+      upi_id: $("adminUpiId").value.trim(),
+      payee_name: $("adminPayeeName").value.trim(),
+      instructions: $("adminInstructions").value.trim(),
+      qr_code_url: $("adminQrUrl").value.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+
+    if (!values.upi_id || values.upi_id.startsWith("CHANGE-ME")) {
+      return setMessage("adminSettingsMessage", "Enter your real UPI ID.");
+    }
+
+    const { error } = await db
+      .from("payment_settings")
+      .update(values)
+      .eq("id", 1);
+
+    if (error) {
+      setMessage("adminSettingsMessage", error.message);
+      return;
+    }
+
+    await loadPaymentSettings();
+    setMessage("adminSettingsMessage", "Payment settings saved.");
+    toast("UPI settings updated.");
+  });
+
+  $("refreshAdminPayments").addEventListener("click", loadAdminPayments);
+
+  async function loadAdminPayments() {
+    if (!currentUser) return;
+
+    const list = $("adminPaymentsList");
+    list.textContent = "Loading payments...";
+
+    const { data, error } = await db
+      .from("payment_submissions")
+      .select("id,order_id,user_id,amount,utr,status,admin_note,screenshot_url,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = error.message;
+      return;
+    }
+
+    if (!data.length) {
+      list.textContent = "No payment submissions.";
+      return;
+    }
+
+    list.innerHTML = data.map((p) => `
+      <article class="card">
+        <h3>Payment ₹${escapeHTML(p.amount)}</h3>
+        <p>Payment ID: ${escapeHTML(p.id)}</p>
+        <p>Order ID: ${escapeHTML(p.order_id)}</p>
+        <p>Customer ID: ${escapeHTML(p.user_id)}</p>
+        <p>UTR: ${escapeHTML(p.utr)}</p>
+        <p>Status: ${escapeHTML(p.status)}</p>
+        <p>${escapeHTML(new Date(p.created_at).toLocaleString())}</p>
+        <div class="admin-screenshot" data-path="${escapeHTML(p.screenshot_url || "")}"></div>
+        ${p.status === "pending" ? `
+          <input class="admin-note" data-note="${escapeHTML(p.id)}" placeholder="Admin note (optional)">
+          <button class="btn-primary approve-payment" data-id="${escapeHTML(p.id)}">Approve</button>
+          <button class="btn-outline reject-payment" data-id="${escapeHTML(p.id)}">Reject</button>
+        ` : `<p>Admin note: ${escapeHTML(p.admin_note || "-")}</p>`}
+      </article>
+    `).join("");
+
+    for (const el of list.querySelectorAll(".admin-screenshot")) {
+      const path = el.dataset.path;
+      if (!path) continue;
+
+      const { data: signed, error: signedError } = await db.storage
+        .from("payment-screenshots")
+        .createSignedUrl(path, 300);
+
+      if (!signedError && signed?.signedUrl) {
+        const link = document.createElement("a");
+        link.href = signed.signedUrl;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "View payment screenshot";
+        el.appendChild(link);
       }
+    }
+
+    list.querySelectorAll(".approve-payment").forEach((button) => {
+      button.addEventListener("click", () =>
+        processAdminPayment(button.dataset.id, "approve")
+      );
+    });
+
+    list.querySelectorAll(".reject-payment").forEach((button) => {
+      button.addEventListener("click", () =>
+        processAdminPayment(button.dataset.id, "reject")
+      );
     });
   }
 
-  // =====================================
-  // NAVIGATION
-  // =====================================
+  async function processAdminPayment(paymentId, action) {
+    const noteInput = document.querySelector(`[data-note="${paymentId}"]`);
+    const note = noteInput?.value.trim() || null;
 
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener("click", (event) => {
-      const selector = link.getAttribute("href");
+    const confirmed = confirm(
+      action === "approve"
+        ? "Have you verified this payment in your bank/UPI account? Approve only if money is received."
+        : "Reject this payment submission?"
+    );
 
-      if (!selector || selector === "#") return;
+    if (!confirmed) return;
 
-      const target = document.querySelector(selector);
+    const functionName = action === "approve"
+      ? "admin_approve_payment"
+      : "admin_reject_payment";
 
-      if (target) {
-        event.preventDefault();
-
-        target.scrollIntoView({
-          behavior: "smooth"
-        });
-      }
+    const { data, error } = await db.rpc(functionName, {
+      p_payment_id: paymentId,
+      p_note: note
     });
-  });
 
-  // =====================================
-  // START APPLICATION
-  // =====================================
+    if (error) {
+      toast(error.message);
+      return;
+    }
 
-  checkLogin();
+    toast(data || "Payment updated.");
+    await loadAdminPayments();
+    await loadOrders();
+    await loadMyPayments();
+  }
+
+  async function start() {
+    if (!db) {
+      showPublic();
+      return toast("Supabase connection not found.");
+    }
+
+    const { data, error } = await db.auth.getSession();
+    if (error) {
+      showPublic();
+      return toast(error.message);
+    }
+
+    if (data.session) {
+      await showDashboard(data.session.user);
+    } else {
+      showPublic();
+    }
+
+    db.auth.onAuthStateChange((event, session) => {
+      setTimeout(() => {
+        if (session) showDashboard(session.user);
+        else showPublic();
+      }, 0);
+    });
+  }
+
+  start();
 });
