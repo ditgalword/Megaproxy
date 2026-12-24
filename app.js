@@ -1,5 +1,9 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+  // =====================================
+  // MEGAPROXY - MAIN APPLICATION
+  // =====================================
+
   const supabaseClient = window.supabaseClient;
 
   const publicSite = document.getElementById("publicSite");
@@ -25,6 +29,11 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   let authMode = "login";
+  let currentUser = null;
+
+  // =====================================
+  // TOAST MESSAGE
+  // =====================================
 
   function showToast(message) {
     const toast = document.getElementById("toast");
@@ -42,6 +51,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 3500);
   }
 
+  // =====================================
+  // AUTH MODAL
+  // =====================================
+
   function openAuth(mode) {
     if (!authModal || !authForm) return;
 
@@ -53,7 +66,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (mode === "login") {
       if (authTitle) authTitle.textContent = "MEGAPROXY Login";
-      if (authMessage) authMessage.textContent = "Login to your account.";
+      if (authMessage) {
+        authMessage.textContent = "Login to your account.";
+      }
       if (authSubmit) authSubmit.textContent = "Login";
 
       if (authSwitch) {
@@ -61,8 +76,13 @@ document.addEventListener("DOMContentLoaded", () => {
           'Don\'t have an account? <button id="switchToRegister" type="button">Create account</button>';
       }
     } else {
-      if (authTitle) authTitle.textContent = "Create MEGAPROXY Account";
-      if (authMessage) authMessage.textContent = "Register with your email and password.";
+      if (authTitle) {
+        authTitle.textContent = "Create MEGAPROXY Account";
+      }
+      if (authMessage) {
+        authMessage.textContent =
+          "Register with your email and password.";
+      }
       if (authSubmit) authSubmit.textContent = "Create Account";
 
       if (authSwitch) {
@@ -77,9 +97,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (authStatus) authStatus.textContent = "";
   }
 
+  // =====================================
+  // DASHBOARD
+  // =====================================
+
   function showDashboard(user) {
+    currentUser = user;
+
     if (publicSite) publicSite.hidden = true;
     if (dashboard) dashboard.hidden = false;
+
     closeAuth();
 
     if (loginBtn) loginBtn.hidden = true;
@@ -87,16 +114,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (logoutBtn) logoutBtn.hidden = false;
 
     const userEmail = document.getElementById("userEmail");
+
     if (userEmail) {
       userEmail.textContent = user?.email || "Your account";
     }
 
     window.scrollTo(0, 0);
+
+    loadOrders();
   }
 
   function showPublicSite() {
+    currentUser = null;
+
     if (dashboard) dashboard.hidden = true;
     if (publicSite) publicSite.hidden = false;
+
     closeAuth();
 
     if (loginBtn) loginBtn.hidden = false;
@@ -106,123 +139,304 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo(0, 0);
   }
 
-  if (loginBtn) {
-    loginBtn.addEventListener("click", () => openAuth("login"));
-  }
+  // =====================================
+  // AUTH BUTTONS
+  // =====================================
 
-  if (registerBtn) {
-    registerBtn.addEventListener("click", () => openAuth("signup"));
-  }
+  loginBtn?.addEventListener("click", () => {
+    openAuth("login");
+  });
 
-  if (closeModal) {
-    closeModal.addEventListener("click", closeAuth);
-  }
+  registerBtn?.addEventListener("click", () => {
+    openAuth("signup");
+  });
 
-  if (authModal) {
-    authModal.addEventListener("click", (event) => {
-      if (event.target === authModal) closeAuth();
-    });
-  }
+  closeModal?.addEventListener("click", closeAuth);
 
-  if (authSwitch) {
-    authSwitch.addEventListener("click", (event) => {
-      if (event.target.id === "switchToRegister") {
-        openAuth("signup");
+  authModal?.addEventListener("click", (event) => {
+    if (event.target === authModal) {
+      closeAuth();
+    }
+  });
+
+  authSwitch?.addEventListener("click", (event) => {
+    if (event.target.id === "switchToRegister") {
+      openAuth("signup");
+    }
+
+    if (event.target.id === "switchToLogin") {
+      openAuth("login");
+    }
+  });
+
+  // =====================================
+  // LOGIN / SIGNUP
+  // =====================================
+
+  authForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!supabaseClient) {
+      if (authStatus) {
+        authStatus.textContent =
+          "Supabase connection not found. Check index.html.";
       }
+      return;
+    }
 
-      if (event.target.id === "switchToLogin") {
-        openAuth("login");
+    const email = emailInput?.value.trim();
+    const password = passwordInput?.value;
+
+    if (!email || !password) {
+      if (authStatus) {
+        authStatus.textContent = "Enter email and password.";
       }
-    });
+      return;
+    }
+
+    if (password.length < 6) {
+      if (authStatus) {
+        authStatus.textContent =
+          "Password must be at least 6 characters.";
+      }
+      return;
+    }
+
+    if (authSubmit) authSubmit.disabled = true;
+    if (authStatus) authStatus.textContent = "Please wait...";
+
+    try {
+      if (authMode === "signup") {
+        const { data, error } =
+          await supabaseClient.auth.signUp({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        if (data.session) {
+          showDashboard(data.user);
+          showToast("Account created successfully!");
+        } else {
+          if (authStatus) {
+            authStatus.textContent =
+              "Account created. Please login. If email confirmation is enabled, confirm your email first.";
+          }
+        }
+      } else {
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        showDashboard(data.user);
+        showToast("Login successful!");
+      }
+    } catch (error) {
+      console.error("Authentication error:", error);
+
+      if (authStatus) {
+        authStatus.textContent =
+          error.message || "Authentication failed.";
+      }
+    } finally {
+      if (authSubmit) authSubmit.disabled = false;
+    }
+  });
+
+  // =====================================
+  // LOGOUT
+  // =====================================
+
+  logoutBtn?.addEventListener("click", async () => {
+    if (!supabaseClient) {
+      showToast("Supabase connection not found.");
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      showToast(error.message);
+      return;
+    }
+
+    showPublicSite();
+    showToast("Logged out successfully.");
+  });
+
+  // =====================================
+  // BUY PROXY - CREATE ORDER
+  // =====================================
+
+  function getPlanId(planName) {
+    const name = String(planName || "").toLowerCase();
+
+    if (name.includes("basic")) return "basic";
+    if (name.includes("standard")) return "standard";
+    if (name.includes("premium")) return "premium";
+
+    return null;
   }
 
-  if (authForm) {
-    authForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
+  document.querySelectorAll("[data-plan]").forEach((button) => {
+    const originalText = button.textContent.trim();
 
+    button.addEventListener("click", async () => {
       if (!supabaseClient) {
-        if (authStatus) {
-          authStatus.textContent = "Supabase connection not found. Check index.html.";
-        }
+        showToast("Database connection not found.");
         return;
       }
 
-      const email = emailInput?.value.trim();
-      const password = passwordInput?.value;
+      const planId = getPlanId(button.dataset.plan);
 
-      if (!email || !password) {
-        if (authStatus) authStatus.textContent = "Enter email and password.";
+      if (!planId) {
+        showToast("Invalid proxy plan.");
         return;
       }
-
-      if (password.length < 6) {
-        if (authStatus) {
-          authStatus.textContent = "Password must be at least 6 characters.";
-        }
-        return;
-      }
-
-      if (authSubmit) authSubmit.disabled = true;
-      if (authStatus) authStatus.textContent = "Please wait...";
 
       try {
-        if (authMode === "signup") {
-          const { data, error } = await supabaseClient.auth.signUp({
-            email,
-            password
-          });
+        const { data: sessionData, error: sessionError } =
+          await supabaseClient.auth.getSession();
 
-          if (error) throw error;
+        if (sessionError) throw sessionError;
 
-          if (data.session) {
-            showDashboard(data.user);
-            showToast("Account created successfully!");
-          } else {
-            if (authStatus) {
-              authStatus.textContent =
-                "Registration successful. Check your email and confirm your account, then login.";
-            }
-          }
-        } else {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-
-          if (error) throw error;
-
-          showDashboard(data.user);
-          showToast("Login successful!");
+        if (!sessionData.session) {
+          showToast("Please login before ordering.");
+          openAuth("login");
+          return;
         }
+
+        button.disabled = true;
+        button.textContent = "Please wait...";
+
+        const { data, error } = await supabaseClient.rpc(
+          "create_proxy_order",
+          { p_plan: planId }
+        );
+
+        if (error) throw error;
+
+        showToast("Order created successfully! Order ID: " + data);
+
+        await loadOrders();
+
       } catch (error) {
-        console.error("Authentication error:", error);
-        if (authStatus) {
-          authStatus.textContent = error.message || "Something went wrong.";
-        }
+        console.error("Order creation error:", error);
+        showToast(error.message || "Order creation failed.");
       } finally {
-        if (authSubmit) authSubmit.disabled = false;
+        button.disabled = false;
+        button.textContent = originalText;
       }
+    });
+  });
+
+  // =====================================
+  // MY ORDERS
+  // =====================================
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      };
+
+      return entities[char];
     });
   }
 
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", async () => {
-      if (!supabaseClient) {
-        showToast("Supabase connection not found.");
-        return;
-      }
+  function getOrdersContainer() {
+    const section = document.getElementById("orders");
 
-      const { error } = await supabaseClient.auth.signOut();
+    if (!section) return null;
 
-      if (error) {
-        showToast(error.message);
-        return;
-      }
+    let container = document.getElementById("ordersList");
 
-      showPublicSite();
-      showToast("Logged out successfully.");
-    });
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "ordersList";
+      section.appendChild(container);
+    }
+
+    return container;
   }
+
+  async function loadOrders() {
+    if (!supabaseClient || !currentUser) return;
+
+    const container = getOrdersContainer();
+
+    if (!container) return;
+
+    container.innerHTML = "<p>Loading your orders...</p>";
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("proxy_orders")
+        .select(
+          "id, plan_id, amount, status, payment_status, created_at"
+        )
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        container.innerHTML =
+          "<p>No orders yet. Select a proxy plan to create your first order.</p>";
+        return;
+      }
+
+      container.innerHTML = data.map((order) => {
+        const date = new Date(order.created_at).toLocaleString();
+
+        return `
+          <article class="card order-item">
+            <h3>${escapeHTML(order.plan_id.toUpperCase())} Proxy</h3>
+            <p>Order ID: ${escapeHTML(order.id)}</p>
+            <p>Amount: ₹${escapeHTML(order.amount)}</p>
+            <p>Order Status: ${escapeHTML(order.status)}</p>
+            <p>Payment Status: ${escapeHTML(order.payment_status)}</p>
+            <p>Created: ${escapeHTML(date)}</p>
+          </article>
+        `;
+      }).join("");
+
+    } catch (error) {
+      console.error("Orders loading error:", error);
+
+      container.innerHTML =
+        "<p>Unable to load orders. Please refresh and try again.</p>";
+    }
+  }
+
+  // =====================================
+  // MY PROXIES
+  // =====================================
+
+  function showProxyMessage() {
+    const section = document.getElementById("myProxies");
+
+    if (!section || !currentUser) return;
+
+    const message = section.querySelector(".proxy-info");
+
+    if (message) {
+      message.textContent =
+        "Your proxy will appear here after payment verification and actual proxy allocation.";
+    }
+  }
+
+  // =====================================
+  // AUTH SESSION CHECK
+  // =====================================
 
   async function checkLogin() {
     if (!supabaseClient) {
@@ -232,12 +446,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const { data, error } = await supabaseClient.auth.getSession();
+      const { data, error } =
+        await supabaseClient.auth.getSession();
 
       if (error) throw error;
 
       if (data.session) {
         showDashboard(data.session.user);
+        showProxyMessage();
       } else {
         showPublicSite();
       }
@@ -251,31 +467,38 @@ document.addEventListener("DOMContentLoaded", () => {
     supabaseClient.auth.onAuthStateChange((event, session) => {
       if (session) {
         showDashboard(session.user);
+        showProxyMessage();
       } else {
         showPublicSite();
       }
     });
   }
 
-  document.querySelectorAll("[data-plan]").forEach((button) => {
-    button.addEventListener("click", () => {
-      showToast(
-        button.dataset.plan +
-        " selected. Payment and proxy allocation are not connected yet."
-      );
-    });
-  });
+  // =====================================
+  // NAVIGATION
+  // =====================================
 
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener("click", (event) => {
-      const target = document.querySelector(link.getAttribute("href"));
+      const selector = link.getAttribute("href");
+
+      if (!selector || selector === "#") return;
+
+      const target = document.querySelector(selector);
 
       if (target) {
         event.preventDefault();
-        target.scrollIntoView({ behavior: "smooth" });
+
+        target.scrollIntoView({
+          behavior: "smooth"
+        });
       }
     });
   });
+
+  // =====================================
+  // START APPLICATION
+  // =====================================
 
   checkLogin();
 });
