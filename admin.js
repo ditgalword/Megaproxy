@@ -2,12 +2,17 @@
 document.addEventListener("DOMContentLoaded", () => {
   const db = window.supabaseClient;
   const $ = (id) => document.getElementById(id);
+
   let currentUser = null;
 
-  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#039;"
-  }[c]));
+  const esc = (v) =>
+    String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[c]));
 
   const msg = (id, value) => {
     const el = $(id);
@@ -25,27 +30,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
+  // CHECK ADMIN ACCESS
   async function requireAdmin(user) {
     const { data, error } = await db.rpc("is_megaproxy_admin");
 
     if (error || data !== true) {
       await db.auth.signOut();
       currentUser = null;
+
       $("adminDashboard").hidden = true;
       $("adminLoginCard").hidden = false;
-      msg("adminLoginMessage", "Admin access denied.");
+
+      msg(
+        "adminLoginMessage",
+        "Access denied. This account is not an authorized administrator."
+      );
       return false;
     }
 
     currentUser = user;
+
     $("adminLoginCard").hidden = true;
     $("adminDashboard").hidden = false;
-    $("adminIdentity").textContent = "Admin ID: MEGAADMIN8626";
 
-    await Promise.all([loadSettings(), loadPayments()]);
+    $("adminIdentity").textContent =
+      "Signed in as " + (user.email || "Administrator");
+
+    await Promise.all([
+      loadSettings(),
+      loadPayments()
+    ]);
+
     return true;
   }
 
+  // LOAD UPI SETTINGS
   async function loadSettings() {
     const { data, error } = await db
       .from("payment_settings")
@@ -64,8 +83,10 @@ document.addEventListener("DOMContentLoaded", () => {
     $("adminQrUrl").value = data.qr_code_url || "";
   }
 
+  // SAVE UPI SETTINGS
   $("paymentSettingsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+
     msg("adminSettingsMessage", "Saving...");
 
     const values = {
@@ -95,15 +116,19 @@ document.addEventListener("DOMContentLoaded", () => {
     toast("UPI settings updated.");
   });
 
+  // REFRESH PAYMENTS
   $("refreshAdminPayments").addEventListener("click", loadPayments);
 
+  // LOAD CUSTOMER PAYMENTS
   async function loadPayments() {
     const list = $("adminPaymentsList");
     list.textContent = "Loading payments...";
 
     const { data, error } = await db
       .from("payment_submissions")
-      .select("id,order_id,user_id,amount,utr,status,admin_note,screenshot_url,created_at")
+      .select(
+        "id,order_id,user_id,amount,utr,status,admin_note,screenshot_url,created_at"
+      )
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -111,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (!data.length) {
+    if (!data || !data.length) {
       list.textContent = "No payment submissions.";
       return;
     }
@@ -125,24 +150,56 @@ document.addEventListener("DOMContentLoaded", () => {
         <p>UTR: ${esc(p.utr)}</p>
         <p>Status: ${esc(p.status)}</p>
         <p>${esc(new Date(p.created_at).toLocaleString())}</p>
-        <div class="admin-screenshot" data-path="${esc(p.screenshot_url || "")}"></div>
-        ${p.status === "pending" ? `
-          <input class="admin-note" data-note="${esc(p.id)}" placeholder="Admin note (optional)">
-          <button class="btn-primary approve-payment" data-id="${esc(p.id)}">Approve</button>
-          <button class="btn-outline reject-payment" data-id="${esc(p.id)}">Reject</button>
-        ` : `<p>Admin note: ${esc(p.admin_note || "-")}</p>`}
+
+        <div class="admin-screenshot"
+             data-path="${esc(p.screenshot_url || "")}">
+        </div>
+
+        ${
+          p.status === "pending"
+            ? `
+              <input
+                class="admin-note"
+                data-note="${esc(p.id)}"
+                placeholder="Admin note (optional)"
+              >
+
+              <button
+                class="btn-primary approve-payment"
+                data-id="${esc(p.id)}">
+                Approve
+              </button>
+
+              <button
+                class="btn-outline reject-payment"
+                data-id="${esc(p.id)}">
+                Reject
+              </button>
+            `
+            : `
+              <p>Admin note: ${esc(p.admin_note || "-")}</p>
+            `
+        }
       </article>
     `).join("");
 
+    // LOAD PRIVATE SCREENSHOTS
     for (const el of list.querySelectorAll(".admin-screenshot")) {
       const path = el.dataset.path;
+
       if (!path) continue;
 
-      const { data: signed, error: signError } = await db.storage
+      const { data: signed, error: imageError } = await db
+        .storage
         .from("payment-screenshots")
         .createSignedUrl(path, 300);
 
-      if (!signError && signed?.signedUrl) {
+      if (imageError) {
+        el.textContent = "Screenshot unavailable.";
+        continue;
+      }
+
+      if (signed?.signedUrl) {
         const a = document.createElement("a");
         a.href = signed.signedUrl;
         a.target = "_blank";
@@ -152,27 +209,38 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    list.querySelectorAll(".approve-payment").forEach(b =>
-      b.addEventListener("click", () => processPayment(b.dataset.id, "approve"))
-    );
+    list.querySelectorAll(".approve-payment").forEach(button => {
+      button.addEventListener("click", () =>
+        processPayment(button.dataset.id, "approve")
+      );
+    });
 
-    list.querySelectorAll(".reject-payment").forEach(b =>
-      b.addEventListener("click", () => processPayment(b.dataset.id, "reject"))
-    );
+    list.querySelectorAll(".reject-payment").forEach(button => {
+      button.addEventListener("click", () =>
+        processPayment(button.dataset.id, "reject")
+      );
+    });
   }
 
+  // APPROVE / REJECT PAYMENT
   async function processPayment(id, action) {
-    const note = document.querySelector(`[data-note="${id}"]`)?.value.trim() || null;
+    const note =
+      document.querySelector(`[data-note="${id}"]`)?.value.trim() || null;
 
-    const question = action === "approve"
-      ? "Bank/UPI account में पैसा प्राप्त होने की पुष्टि कर ली है? Approve करें?"
-      : "इस Payment को Reject करना चाहते हैं?";
+    const warning = action === "approve"
+      ? "Verify money is received in your bank/UPI account before approval. Continue?"
+      : "Reject this payment submission?";
 
-    if (!confirm(question)) return;
+    if (!confirm(warning)) return;
 
     const { data, error } = await db.rpc(
-      action === "approve" ? "admin_approve_payment" : "admin_reject_payment",
-      { p_payment_id: id, p_note: note }
+      action === "approve"
+        ? "admin_approve_payment"
+        : "admin_reject_payment",
+      {
+        p_payment_id: id,
+        p_note: note
+      }
     );
 
     if (error) {
@@ -184,36 +252,40 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadPayments();
   }
 
-  // Separate Admin Login using User ID and Admin Password
+  // ADMIN LOGIN USING ADMIN ID
   $("adminLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const button = $("adminLoginButton");
-    const loginInput = $("adminLoginId") || $("adminEmail");
-
-    const loginId = loginInput?.value.trim();
-    const password = $("adminPassword").value;
-
-    if (!loginId || !password) {
-      msg("adminLoginMessage", "Enter Admin ID and Password.");
-      return;
-    }
-
     button.disabled = true;
-    msg("adminLoginMessage", "Verifying Admin Login...");
+
+    msg("adminLoginMessage", "Checking admin access...");
 
     try {
-      const { data, error } = await db.functions.invoke("bright-function", {
-        body: {
-          login_id: loginId,
-          password: password
+      const loginId = $("adminEmail").value.trim();
+      const password = $("adminPassword").value;
+
+      if (loginId !== "MEGAADMIN8626") {
+        msg("adminLoginMessage", "Invalid Admin User ID.");
+        return;
+      }
+
+      const { data, error } = await db.functions.invoke(
+        "bright-function",
+        {
+          body: {
+            login_id: loginId,
+            password: password
+          }
         }
-      });
+      );
 
-      if (error) throw error;
-
-      if (!data?.access_token || !data?.refresh_token) {
-        throw new Error(data?.error || "Admin Login failed.");
+      if (error || !data?.access_token || !data?.refresh_token) {
+        msg(
+          "adminLoginMessage",
+          data?.error || error?.message || "Admin login failed."
+        );
+        return;
       }
 
       const { data: sessionData, error: sessionError } =
@@ -222,42 +294,41 @@ document.addEventListener("DOMContentLoaded", () => {
           refresh_token: data.refresh_token
         });
 
-      if (sessionError) throw sessionError;
-
-      if (!sessionData.user) {
-        throw new Error("Admin session could not be created.");
+      if (sessionError || !sessionData.user) {
+        msg(
+          "adminLoginMessage",
+          sessionError?.message || "Session creation failed."
+        );
+        return;
       }
 
-      const success = await requireAdmin(sessionData.user);
+      await requireAdmin(sessionData.user);
 
-      if (success) {
-        $("adminLoginForm").reset();
-        toast("Admin Login Successful.");
-      }
-
-    } catch (error) {
-      msg(
-        "adminLoginMessage",
-        error.message || "Invalid Admin ID or Password."
-      );
+    } catch (err) {
+      msg("adminLoginMessage", err.message || "Login failed.");
     } finally {
       button.disabled = false;
     }
   });
 
+  // ADMIN LOGOUT
   $("adminLogout").addEventListener("click", async () => {
     await db.auth.signOut();
+
     currentUser = null;
+
     $("adminDashboard").hidden = true;
     $("adminLoginCard").hidden = false;
     $("adminLoginForm").reset();
-    msg("adminLoginMessage", "Logged out successfully.");
+
+    msg("adminLoginMessage", "You have logged out.");
   });
 
+  // RESTORE EXISTING ADMIN SESSION
   (async () => {
-    const { data } = await db.auth.getSession();
+    const { data, error } = await db.auth.getSession();
 
-    if (data.session) {
+    if (!error && data.session) {
       await requireAdmin(data.session.user);
     }
   })();
