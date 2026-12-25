@@ -72,6 +72,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("registerBtn").hidden = true;
     $("logoutBtn").hidden = false;
     $("userEmail").textContent = user.email || "Your account";
+    const accountLabel = $("dashAccountEmail");
+    if (accountLabel) accountLabel.textContent = user.email || "My Account";
     closeAuth();
 
     await Promise.all([
@@ -153,6 +155,9 @@ document.addEventListener("DOMContentLoaded", () => {
       $("authSubmit").disabled = false;
     }
   });
+
+  const dashLogout = $("dashLogout");
+  if (dashLogout) dashLogout.addEventListener("click", () => $("logoutBtn").click());
 
   $("logoutBtn").addEventListener("click", async () => {
     const { error } = await db.auth.signOut();
@@ -439,7 +444,10 @@ document.addEventListener("DOMContentLoaded", () => {
       .maybeSingle();
 
     if (!error && data) {
-      $("walletBalance").textContent = "₹" + Number(data.balance).toFixed(2);
+      const balance = "₹" + Number(data.balance).toFixed(2);
+      $("walletBalance").textContent = balance;
+      const mirror = $("walletBalanceMirror");
+      if (mirror) mirror.textContent = balance;
     }
   }
 
