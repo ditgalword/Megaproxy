@@ -57,8 +57,9 @@ document.addEventListener("DOMContentLoaded", () => {
     currentUser = null;
     const publicHeader = document.querySelector("body > .topbar");
     const publicFooter = document.querySelector("body > footer");
-    if (publicHeader) publicHeader.hidden = false;
-    if (publicFooter) publicFooter.hidden = false;
+    document.body.classList.remove("dashboard-active");
+    if (publicHeader) { publicHeader.hidden = false; publicHeader.style.display = ""; }
+    if (publicFooter) { publicFooter.hidden = false; publicFooter.style.display = ""; }
     $("publicSite").hidden = false;
     $("dashboard").hidden = true;
     $("loginBtn").hidden = false;
@@ -72,8 +73,9 @@ document.addEventListener("DOMContentLoaded", () => {
     currentUser = user;
     const publicHeader = document.querySelector("body > .topbar");
     const publicFooter = document.querySelector("body > footer");
-    if (publicHeader) publicHeader.hidden = true;
-    if (publicFooter) publicFooter.hidden = true;
+    document.body.classList.add("dashboard-active");
+    if (publicHeader) { publicHeader.hidden = true; publicHeader.style.display = "none"; }
+    if (publicFooter) { publicFooter.hidden = true; publicFooter.style.display = "none"; }
     $("publicSite").hidden = true;
     $("dashboard").hidden = false;
     $("loginBtn").hidden = true;
