@@ -42,6 +42,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("authSubmit").textContent =
       mode === "login" ? "Login" : "Create Account";
 
+    $("forgotPasswordBtn").hidden = mode !== "login";
+
     $("authSwitch").innerHTML = mode === "login"
       ? 'Don\'t have an account? <button id="switchToRegister" type="button">Create account</button>'
       : 'Already have an account? <button id="switchToLogin" type="button">Login</button>';
@@ -94,6 +96,28 @@ document.addEventListener("DOMContentLoaded", () => {
   $("authSwitch").addEventListener("click", (event) => {
     if (event.target.id === "switchToRegister") openAuth("signup");
     if (event.target.id === "switchToLogin") openAuth("login");
+  });
+
+  $("forgotPasswordBtn").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) {
+      setMessage("authStatus", "पहले अपना registered email address भरें।");
+      $("email").focus();
+      return;
+    }
+    const button = $("forgotPasswordBtn");
+    button.disabled = true;
+    setMessage("authStatus", "Password reset link भेजा जा रहा है...");
+    try {
+      const redirectTo = window.location.origin + "/reset-password.html";
+      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      setMessage("authStatus", "अगर यह email registered है, तो password reset link भेज दिया गया है। अपना Inbox और Spam folder देखें।");
+    } catch (error) {
+      setMessage("authStatus", error.message || "Reset link भेजा नहीं जा सका।");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $("authForm").addEventListener("submit", async (event) => {
