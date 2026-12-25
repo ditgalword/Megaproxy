@@ -128,133 +128,68 @@
   </div>
 </div>
 
-<main id="dashboard" hidden>
-  <aside class="sidebar">
-    <h2>MEGA<span class="cyan">PROXY</span></h2>
-    <a class="active" href="#dashboard">▦ Dashboard</a>
-    <a href="#dashboardProducts">🛒 Buy Proxy</a>
-    <a href="#myProxies">▤ My Proxies</a>
-    <a href="#orders">▤ Orders</a>
-    <a href="#wallet">▣ Wallet & Billing</a>
-    <a href="#paymentArea">₹ Payments</a>
-    <a href="#support">♧ Support Tickets</a>
-    <div class="upgrade">
-      <h3>♛ Upgrade Plan</h3>
-      <p>Get more proxy IPs with higher speed and stability.</p>
+<main id="dashboard" hidden class="mega-dashboard">
+  <header class="dash-topbar">
+    <a class="dash-brand" href="#dashboard"><span class="dash-brand-mark">▤</span><span>MEGA<span>PROXY</span><small>PREMIUM IP & VPS PROVIDER</small></span></a>
+    <nav class="dash-topnav" aria-label="Dashboard navigation">
+      <a class="selected" href="#dashboardHome">⌂ <span>Home</span></a>
+      <a href="#dashboardProducts">▣ <span>Products</span></a>
+      <a href="#how">◎ <span>How It Works</span></a>
+      <a href="#orders">▤ <span>Orders</span></a>
+      <a href="#wallet">▣ <span>Wallet</span></a>
+      <a href="#support">◉ <span>Help & Support</span></a>
+    </nav>
+    <div class="dash-account"><span class="dash-bell">♧</span><span class="dash-avatar">♙</span><span id="dashAccountEmail">My Account</span><button id="dashLogout" type="button">⌄</button></div>
+  </header>
+
+  <div class="dash-layout">
+    <aside class="dash-sidebar">
+      <a class="active" href="#dashboardHome"><b>▦</b> Dashboard</a>
+      <a href="#dashboardProducts"><b>🛒</b> Buy Proxy</a>
+      <a href="#myProxies"><b>▤</b> My Proxies</a>
+      <a href="#orders"><b>▧</b> Orders</a>
+      <a href="#wallet"><b>▣</b> Wallet & Billing</a>
+      <a href="#apiAccess"><b>⌘</b> API Access</a>
+      <a href="#support"><b>♧</b> Support Tickets</a>
+      <a href="#profileSettings"><b>♙</b> Profile Settings</a>
+      <div class="dash-upgrade"><strong>♛ Upgrade Plan</strong><p>Get more proxy IPs with higher speed and stability.</p><a href="#dashboardProducts">Upgrade Now →</a></div>
+    </aside>
+
+    <div class="dashboard-content">
+      <section class="dash-welcome" id="dashboardHome">
+        <div><span class="dash-kicker">YOUR PROXY CONTROL CENTER</span><h1>Welcome to <span>MEGAPROXY</span></h1><p>Manage your proxy IPs, orders and usage from a single dashboard.</p>
+          <div class="dash-pills"><span>✓ High Speed</span><span>✓ Stable & Reliable</span><span>✓ Global IP Coverage</span></div>
+        </div><div class="dash-hero-art" aria-hidden="true"><div class="dash-globe">◎</div><div class="dash-server-stack"><i></i><i></i><i></i></div></div>
+      </section>
+
+      <section class="stats dash-stats">
+        <article class="card dash-stat"><span class="dash-stat-icon">▤</span><div><h3>Active Proxies</h3><strong id="activeProxyCount">0</strong><small>Assigned to your account</small></div></article>
+        <article class="card dash-stat"><span class="dash-stat-icon purple">▢</span><div><h3>Total Orders</h3><strong id="totalOrderCount">0</strong><small>Your order history</small></div></article>
+        <article class="card dash-stat"><span class="dash-stat-icon">▱</span><div><h3>Data Used</h3><strong id="dataUsedValue">—</strong><small>Usage data not connected</small></div></article>
+        <article class="card dash-stat"><span class="dash-stat-icon green">▣</span><div><h3>Wallet Balance</h3><strong id="walletBalance">₹0.00</strong><small>Available balance</small></div><a class="dash-add-funds" href="#wallet">+ Add Funds</a></article>
+      </section>
+
+      <section class="dash-insights">
+        <article class="card dash-analytics"><div class="dash-section-head"><h2>▥ &nbsp; Usage Analytics</h2><span class="dash-period">Usage data pending</span></div><div class="dash-chart-empty"><span>Usage analytics will appear here when your proxy provider supplies traffic data.</span><div class="dash-chart-grid"></div></div></article>
+        <article class="card dash-proxy-status"><h2>▤ &nbsp; Proxy Status</h2><div class="dash-status-content"><div class="dash-status-ring"><strong id="proxyStatusTotal">0</strong><small>Total</small></div><ul><li><i class="green-dot"></i> Active <b id="proxyStatusActive">0</b></li><li><i class="gray-dot"></i> Expired <b>0</b></li><li><i class="yellow-dot"></i> Suspended <b>0</b></li><li><i class="blue-dot"></i> Pending <b id="proxyStatusPending">0</b></li></ul></div></article>
+      </section>
+
+      <section class="card dash-proxy-table" id="myProxies"><div class="dash-section-head"><h2>▤ &nbsp; Active Proxies (<span id="activeProxyHeading">0</span>)</h2><div><button class="btn-outline" id="downloadProxyList" type="button">↓ Download List</button><a class="btn-primary" href="#dashboardProducts">🛒 Buy More Proxy</a></div></div><div class="table-wrap"><table><thead><tr><th>#</th><th>IP Address</th><th>Port</th><th>Location</th><th>Type</th><th>Plan</th><th>Expiry Date</th><th>Status</th></tr></thead><tbody id="activeProxyRows"><tr><td colspan="8" class="dash-empty-row">No proxy has been assigned yet. Your proxy details will appear here after allocation.</td></tr></tbody></table></div></section>
+
+      <section class="section dash-lower-section" id="dashboardProducts"><h2>Available Proxy Plans</h2><p>Choose a plan to create your order.</p><div class="cards">
+        <article class="card"><h3>Basic Proxy</h3><p>Reliable proxy connection</p><h2>₹30</h2><button class="btn-primary" data-plan="Basic Proxy">Select Plan</button></article>
+        <article class="card"><h3>Standard Proxy</h3><p>High speed connection</p><h2>₹45</h2><button class="btn-primary" data-plan="Standard Proxy">Select Plan</button></article>
+        <article class="card"><h3>Premium Proxy</h3><p>Premium dedicated IP</p><h2>₹60</h2><button class="btn-primary" data-plan="Premium Proxy">Select Plan</button></article>
+      </div></section>
+
+      <section class="card dash-content-card" id="paymentArea" hidden><h2>UPI Payment</h2><p id="paymentInstructions">Pay using any UPI app.</p><h3>Amount: <strong id="paymentAmount">₹0.00</strong></h3><p>Order ID: <span id="paymentOrderId"></span></p><div id="paymentQrContainer"><img id="paymentQr" alt="UPI Payment QR Code" style="max-width:240px;width:100%;display:none"></div><p>UPI ID: <strong id="paymentUpiId">Not configured</strong></p><button type="button" class="btn-outline" id="copyUpiBtn">Copy UPI ID</button><a id="upiPayLink" class="btn-primary" href="#" hidden>Pay with UPI App</a><form id="paymentForm"><label for="paymentUtr">UPI UTR / Transaction Reference</label><input id="paymentUtr" type="text" minlength="6" maxlength="100" placeholder="Enter UTR number" required><label for="paymentScreenshot">Payment Screenshot (optional)</label><input id="paymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp"><button type="submit" class="btn-primary" id="paymentSubmitBtn">Submit Payment Details</button></form><p id="paymentMessage" role="status"></p></section>
+      <section class="card dash-content-card" id="orders"><h2>My Orders</h2><div id="ordersList">Your orders will appear here.</div></section>
+      <section class="card dash-content-card" id="wallet"><h2>Wallet & Billing</h2><p>Wallet balance: <strong id="walletBalanceMirror">₹0.00</strong></p><p>Wallet top-up will be enabled after payment-to-wallet crediting is configured.</p></section>
+      <section class="card dash-content-card" id="myPayments"><h2>My Payments</h2><div id="myPaymentsList">Your payment submissions will appear here.</div></section>
+      <section class="card dash-content-card" id="support"><h2>Help & Support</h2><p>For assistance with your proxy orders, contact support.</p></section>
+      <section class="card dash-content-card" id="apiAccess"><h2>API Access</h2><p>API access will be available after API credentials and permissions are configured.</p></section>
+      <section class="card dash-content-card" id="profileSettings"><h2>Profile Settings</h2><p id="userEmail">Your account</p></section>
     </div>
-  </aside>
-
-  <div class="dashboard-content">
-    <section class="welcome">
-      <h1>Welcome to <span class="cyan">MEGAPROXY</span></h1>
-      <p id="userEmail">Your account</p>
-      <p>✓ High Speed　 ✓ Stable & Reliable　 ✓ Global IP Coverage</p>
-    </section>
-
-    <section class="stats">
-      <article class="card">
-        <h3>Active Proxies</h3>
-        <strong id="activeProxyCount">0</strong>
-        <p>Your active proxy count</p>
-      </article>
-      <article class="card">
-        <h3>Total Orders</h3>
-        <strong id="totalOrderCount">0</strong>
-        <p>Your order count</p>
-      </article>
-      <article class="card">
-        <h3>Data Used</h3>
-        <strong>0 GB</strong>
-        <p>Usage information</p>
-      </article>
-      <article class="card" id="wallet">
-        <h3>Wallet Balance</h3>
-        <strong id="walletBalance">₹0.00</strong>
-        <p>Wallet balance</p>
-      </article>
-    </section>
-
-    <section class="section" id="dashboardProducts">
-      <h2>Available Proxy Plans</h2>
-      <div class="cards">
-        <article class="card">
-          <h3>Basic Proxy</h3>
-          <p>₹30</p>
-          <button class="btn-primary" data-plan="Basic Proxy">Select Plan</button>
-        </article>
-        <article class="card">
-          <h3>Standard Proxy</h3>
-          <p>₹45</p>
-          <button class="btn-primary" data-plan="Standard Proxy">Select Plan</button>
-        </article>
-        <article class="card">
-          <h3>Premium Proxy</h3>
-          <p>₹60</p>
-          <button class="btn-primary" data-plan="Premium Proxy">Select Plan</button>
-        </article>
-      </div>
-    </section>
-
-    <section class="card" id="paymentArea" hidden>
-      <h2>UPI Payment</h2>
-      <p id="paymentInstructions">Pay using any UPI app.</p>
-      <h3>Amount: <strong id="paymentAmount">₹0.00</strong></h3>
-      <p>Order ID: <span id="paymentOrderId"></span></p>
-      <div id="paymentQrContainer">
-        <img id="paymentQr" alt="UPI Payment QR Code" style="max-width:240px;width:100%;display:none">
-      </div>
-      <p>UPI ID: <strong id="paymentUpiId">Not configured</strong></p>
-      <button type="button" class="btn-outline" id="copyUpiBtn">Copy UPI ID</button>
-      <a id="upiPayLink" class="btn-primary" href="#" hidden>Pay with UPI App</a>
-
-      <form id="paymentForm">
-        <label for="paymentUtr">UPI UTR / Transaction Reference</label>
-        <input id="paymentUtr" type="text" minlength="6" maxlength="100" placeholder="Enter UTR number" required>
-        <label for="paymentScreenshot">Payment Screenshot (optional)</label>
-        <input id="paymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp">
-        <button type="submit" class="btn-primary" id="paymentSubmitBtn">Submit Payment Details</button>
-      </form>
-      <p id="paymentMessage" role="status"></p>
-    </section>
-
-    <section class="card" id="myProxies">
-      <h2>My Proxies</h2>
-      <p>No proxy has been assigned to your account yet.</p>
-      <p class="proxy-info">Proxy details will appear after actual proxy allocation.</p>
-    </section>
-
-    <section class="card" id="orders">
-      <h2>My Orders</h2>
-      <div id="ordersList">Your orders will appear here.</div>
-    </section>
-
-    <section class="card" id="myPayments">
-      <h2>My Payments</h2>
-      <div id="myPaymentsList">Your payment submissions will appear here.</div>
-    </section>
-
-    <section class="card" id="adminPanel" hidden aria-hidden="true">
-      <h2>MEGAPROXY Admin Panel</h2>
-      <p>Only authorized administrators can access this section.</p>
-
-      <h3>Payment Settings</h3>
-      <form id="paymentSettingsForm">
-        <label for="adminUpiId">UPI ID</label>
-        <input id="adminUpiId" type="text" placeholder="yourname@bank">
-        <label for="adminPayeeName">Payee Name</label>
-        <input id="adminPayeeName" type="text" placeholder="MEGAPROXY">
-        <label for="adminInstructions">Payment Instructions</label>
-        <textarea id="adminInstructions" rows="3"></textarea>
-        <label for="adminQrUrl">QR Code Image URL (optional)</label>
-        <input id="adminQrUrl" type="url" placeholder="https://example.com/qr.png">
-        <button type="submit" class="btn-primary">Save Payment Settings</button>
-      </form>
-      <p id="adminSettingsMessage" role="status"></p>
-
-      <h3>Pending Payment Submissions</h3>
-      <button id="refreshAdminPayments" type="button" class="btn-outline">Refresh Payments</button>
-      <div id="adminPaymentsList">Loading admin payments...</div>
-    </section>
   </div>
 </main>
 
