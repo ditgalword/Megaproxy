@@ -67,6 +67,19 @@ body:has(#dashboard:not([hidden]))>.topbar,body:has(#dashboard:not([hidden]))>fo
 @media(max-width:560px){.mega-dashboard .dashboard-content{padding:10px}.dash-news{font-size:11px}.dash-account-strip{gap:8px}.dash-balance-chip{margin-left:0}.dash-announcement-grid{grid-template-columns:1fr}.dash-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
+
+<style id="mega-cloud-public-home">
+body:has(#publicSite:not([hidden]))>.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1120px)/2));background:#fff;color:#17243a;border-bottom:1px solid #e8edf5;box-shadow:0 2px 12px #152b4708;position:sticky;top:0;z-index:40}
+body:has(#publicSite:not([hidden]))>.topbar .brand{color:#17243a;font-size:22px}body:has(#publicSite:not([hidden]))>.topbar .brand-icon{color:#2879e8;text-shadow:none}body:has(#publicSite:not([hidden]))>.topbar .brand small{color:#748196}body:has(#publicSite:not([hidden]))>.topbar nav{display:flex;gap:28px}body:has(#publicSite:not([hidden]))>.topbar nav a{color:#657286;font-size:13px;font-weight:700}body:has(#publicSite:not([hidden]))>.topbar nav a:hover{color:#2569d8}body:has(#publicSite:not([hidden]))>.topbar .btn-outline{background:#fff;color:#2368dc;border:1px solid #286fe3;border-radius:9px;padding:10px 18px}body:has(#publicSite:not([hidden]))>.topbar .btn-primary{background:#4f50dc;color:#fff;border:0;border-radius:9px;padding:11px 18px}
+.mega-home{background:#f5f8ff;color:#17243a}.mega-home .cloud-hero{min-height:585px;padding:80px max(5%,calc((100% - 1120px)/2));display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:55px;background:radial-gradient(ellipse at 82% 10%,#392d83 0,transparent 36%),linear-gradient(115deg,#071b38,#10264d 58%,#1c245c);color:#fff}.cloud-hero-copy{max-width:650px}.cloud-hero .home-eyebrow{display:inline-block;padding:8px 15px;border:1px solid #6689c755;border-radius:30px;background:#183866;color:#c4d9ff;letter-spacing:.4px}.cloud-hero .home-copy h1{font-size:clamp(42px,4.4vw,62px);letter-spacing:-1.9px;line-height:1.08;margin:20px 0}.cloud-hero .home-copy h1 span{background:linear-gradient(90deg,#85b9ff,#b4a2ff);background-clip:text;-webkit-background-clip:text;color:transparent}.cloud-hero .home-copy>p{max-width:590px;color:#aebed5;font-size:16px;line-height:1.8}.cloud-feature-pills{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.cloud-feature-pills span{padding:6px 12px;background:#f7faff;color:#263c5d;border-radius:6px;font-size:11px;font-weight:800}.cloud-hero .home-actions{margin-top:20px}.cloud-hero .home-actions .btn-primary{background:linear-gradient(100deg,#347cf4,#7754e9);border:0;border-radius:10px;padding:15px 25px}.cloud-hero .home-actions .btn-outline{border:1px solid #7289ae;color:#f2f6ff;background:transparent;border-radius:10px;padding:14px 22px}
+.cloud-hero-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.cloud-hero-metrics article{min-height:150px;padding:22px;border:1px solid #8297bd44;border-radius:17px;background:#ffffff12;backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.cloud-hero-metrics b{font-size:26px;color:#83baff}.cloud-hero-metrics strong{font-size:28px;margin:7px 0 3px}.cloud-hero-metrics small{color:#aabbd4;font-size:13px}
+.cloud-solutions,.cloud-pricing,.cloud-features{padding:75px max(5%,calc((100% - 1120px)/2));background:#f5f8ff}.cloud-section-tag{display:inline-block;padding:7px 13px;border-radius:25px;background:#e5efff;color:#2876df;font-size:10px;font-weight:900;letter-spacing:1px}.mega-home .home-section-heading h2{font-size:34px;color:#17243a;margin:12px 0}.mega-home .home-section-heading p{color:#7a879b}.cloud-solution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}.cloud-solution-grid article{min-height:270px;padding:28px 24px;background:#fff;border:1px solid #e8edf5;border-radius:17px;box-shadow:0 8px 25px #17345608;display:flex;flex-direction:column;align-items:flex-start}.cloud-solution-icon{width:58px;height:58px;display:grid;place-items:center;background:#edf1ff;border-radius:16px;color:#3977df;font-size:26px}.cloud-solution-grid h3{font-size:20px;margin:20px 0 7px}.cloud-solution-grid p{color:#748197;font-size:14px;line-height:1.65}.cloud-solution-grid a{margin-top:auto;color:#286bd4;font-size:13px;font-weight:800}
+.cloud-pricing{background:#fff}.cloud-pricing .home-plan{background:#fff;border:1px solid #e4eaf3;border-radius:15px;box-shadow:0 8px 25px #17345608;transform:none}.cloud-pricing .home-plan.featured{border:1px solid #6a76ed;box-shadow:0 12px 32px #5167db20;transform:translateY(-7px)}.cloud-pricing .home-plan h3{color:#1b2b42}.cloud-pricing .home-plan>p{color:#758399}.cloud-pricing .home-plan h2{color:#3676e6}.cloud-pricing .home-plan .plan-tag{background:#edf2ff;color:#4269c9}.cloud-pricing .home-plan button{background:#246fe5;border-radius:8px}
+.cloud-features{background:#f5f8ff}.cloud-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}.cloud-feature-grid article{padding:26px;background:#fff;border:1px solid #e6edf6;border-radius:14px}.cloud-feature-grid article>b{color:#3978e2;font-size:13px}.cloud-feature-grid h3{font-size:18px;margin:13px 0 7px}.cloud-feature-grid p{font-size:13px;color:#758399;line-height:1.65}.mega-home .home-how{padding:65px max(5%,calc((100% - 1120px)/2));background:#eaf1fb;border:0;color:#1d2e47}.mega-home .home-how p{color:#6c7b91}.mega-home .home-how .btn-outline{color:#286bd4;border:1px solid #7ca3e3;border-radius:9px;padding:12px 18px}.mega-home .home-support{background:linear-gradient(120deg,#0b1e3c,#18265a);color:#fff;padding:65px 5%}.mega-home .home-support h2{color:#fff}.mega-home .home-support p{color:#bac8df}.mega-home .home-support .btn-primary{background:#3479ed;border:0;border-radius:9px;padding:13px 22px}
+@media(max-width:850px){.mega-home .cloud-hero{grid-template-columns:1fr;padding:60px 6%;gap:35px}.cloud-hero-metrics{max-width:600px}.cloud-solution-grid,.cloud-feature-grid{grid-template-columns:1fr}.cloud-solutions,.cloud-pricing,.cloud-features{padding:55px 6%}body:has(#publicSite:not([hidden]))>.topbar nav{gap:12px}}
+@media(max-width:600px){body:has(#publicSite:not([hidden]))>.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 5%;gap:10px}body:has(#publicSite:not([hidden]))>.topbar nav{order:3;width:100%;overflow:auto;padding:5px 0}body:has(#publicSite:not([hidden]))>.topbar nav a{white-space:nowrap;font-size:12px}.cloud-hero .home-copy h1{font-size:40px}.cloud-hero-metrics article{min-height:120px;padding:15px}.cloud-hero-metrics strong{font-size:23px}.mega-home .home-section-heading h2{font-size:27px}.cloud-pricing .home-plan.featured{transform:none}.mega-home .home-how{align-items:flex-start;flex-direction:column}}
+</style>
+
 </head>
 <body>
 
@@ -91,25 +104,40 @@ body:has(#dashboard:not([hidden]))>.topbar,body:has(#dashboard:not([hidden]))>fo
 </header>
 
 <main id="publicSite" class="mega-home">
-  <section class="home-hero" id="home">
-    <div class="home-copy">
-      <span class="home-eyebrow">● PREMIUM PROXY RENTAL PLATFORM</span>
-      <h1>Power your connection.<br><span>Own your digital speed.</span></h1>
-      <p>Reliable proxy IP solutions for your business, browsing and online operations. Choose a plan and manage everything from one secure dashboard.</p>
-      <div class="home-actions"><a href="#products" class="btn-primary">Explore Proxy IPs <b>→</b></a><a href="#how" class="btn-outline">How it works</a></div>
-      <div class="home-trust"><span>✓ Secure access</span><span>✓ Simple management</span><span>✓ Dedicated support</span></div>
+  <section class="home-hero cloud-hero" id="home">
+    <div class="home-copy cloud-hero-copy">
+      <span class="home-eyebrow">⚡ MEGAPROXY PROXY NETWORK</span>
+      <h1>Premium Proxy IPs<br>with <span>Reliable Access</span></h1>
+      <p>Choose the right proxy plan for your work. Manage orders, payments and assigned IP details from one simple MEGAPROXY account.</p>
+      <div class="cloud-feature-pills"><span>✓ Simple ordering</span><span>✓ Secure account</span><span>✓ Customer support</span></div>
+      <div class="home-actions"><a href="#products" class="btn-primary">Explore Plans <b>→</b></a><a href="#how" class="btn-outline">How It Works</a></div>
     </div>
-    <div class="home-visual" aria-hidden="true"><div class="home-orbit"></div><div class="home-globe">◎</div><div class="home-server"><i></i><i></i><i></i><small>SECURE NETWORK</small></div><span class="home-node node-one"></span><span class="home-node node-two"></span></div>
+    <div class="cloud-hero-metrics" aria-label="MEGAPROXY service highlights">
+      <article><b>▤</b><strong>3</strong><small>Proxy Plans</small></article>
+      <article><b>◎</b><strong>UPI</strong><small>Payment Option</small></article>
+      <article><b>◷</b><strong>24/7</strong><small>Account Access</small></article>
+      <article><b>♧</b><strong>Support</strong><small>Customer Help</small></article>
+    </div>
   </section>
-  <section class="home-highlights"><article><b>01</b><strong>Choose a Plan</strong><span>Compare plans and select what fits your needs.</span></article><article><b>02</b><strong>Pay Securely</strong><span>Submit your UPI payment reference for verification.</span></article><article><b>03</b><strong>Manage Your IP</strong><span>Track orders and proxy allocation in your account.</span></article></section>
-  <section class="section home-products" id="products"><div class="home-section-heading"><span class="home-eyebrow">FIND YOUR CONNECTION</span><h2>Choose Your Proxy Plan</h2><p>Simple plans with clear pricing. Select a plan to get started.</p></div><div class="cards">
+
+  <section class="cloud-solutions section" id="solutions">
+    <div class="home-section-heading"><span class="cloud-section-tag">MEGAPROXY SERVICES</span><h2>Proxy services built for your needs</h2><p>Choose the service that matches your requirements.</p></div>
+    <div class="cloud-solution-grid">
+      <article><span class="cloud-solution-icon">▤</span><h3>Basic Proxy</h3><p>Reliable proxy connection for everyday requirements.</p><a href="#products">Explore Plans →</a></article>
+      <article><span class="cloud-solution-icon">⌘</span><h3>Proxy Management</h3><p>View your orders, payment status and assigned proxy details.</p><a href="#how">How it works →</a></article>
+      <article><span class="cloud-solution-icon">♧</span><h3>Customer Support</h3><p>Get help with account access, orders and payments.</p><a href="#support">Get support →</a></article>
+    </div>
+  </section>
+
+  <section class="section home-products cloud-pricing" id="products"><div class="home-section-heading"><span class="cloud-section-tag">CLEAR & SIMPLE PRICING</span><h2>Choose Your Proxy Plan</h2><p>Pick a plan and continue to secure checkout.</p></div><div class="cards">
     <article class="card home-plan"><span class="plan-tag">STARTER</span><h3>Basic Proxy</h3><p>Reliable proxy connection for everyday needs.</p><h2>₹30 <small>/ plan</small></h2><button class="btn-primary" data-plan="Basic Proxy">Choose Basic</button></article>
     <article class="card home-plan featured"><span class="plan-tag">POPULAR</span><h3>Standard Proxy</h3><p>High-speed connection for regular workloads.</p><h2>₹45 <small>/ plan</small></h2><button class="btn-primary" data-plan="Standard Proxy">Choose Standard</button></article>
     <article class="card home-plan"><span class="plan-tag">PREMIUM</span><h3>Premium Proxy</h3><p>Premium dedicated IP option for demanding use.</p><h2>₹60 <small>/ plan</small></h2><button class="btn-primary" data-plan="Premium Proxy">Choose Premium</button></article>
   </div></section>
-  <section class="home-how section" id="how"><div><span class="home-eyebrow">SIMPLE WORKFLOW</span><h2>How MEGAPROXY Works</h2><p>Create an account, select a proxy plan, complete payment and follow your order status from your customer dashboard.</p></div><a class="btn-outline" href="#products">View Plans →</a></section>
-  <section class="home-support section" id="support"><span class="home-eyebrow">WE ARE HERE TO HELP</span><h2>Need help choosing a plan?</h2><p>Sign in to manage your account and track your orders.</p><button class="btn-primary" id="homeLoginBtn" type="button">Login to Your Account</button></section>
-</main>
+  <section class="cloud-features section" id="features"><div class="home-section-heading"><span class="cloud-section-tag">WHY MEGAPROXY</span><h2>Everything in one account</h2><p>Simple tools to manage your proxy service.</p></div><div class="cloud-feature-grid"><article><b>01</b><h3>Easy Account Access</h3><p>Sign in securely and manage your customer profile.</p></article><article><b>02</b><h3>Order Tracking</h3><p>Follow your order and payment verification status.</p></article><article><b>03</b><h3>Proxy Management</h3><p>See assigned proxy information when your order is fulfilled.</p></article></div></section>
+  <section class="home-how section" id="how"><div><span class="cloud-section-tag">SIMPLE WORKFLOW</span><h2>How MEGAPROXY Works</h2><p>Create an account, select a proxy plan, complete the payment steps and follow your order status from your customer dashboard.</p></div><a class="btn-outline" href="#products">View Plans →</a></section>
+  <section class="home-support section" id="support"><span class="cloud-section-tag">WE ARE HERE TO HELP</span><h2>Need help choosing a plan?</h2><p>Sign in to manage your account and track your orders.</p><button class="btn-primary" id="homeLoginBtn" type="button">Login to Your Account</button></section>
+</main>>
 <div id="authModal" class="modal" hidden>
   <div class="auth-shell">
     <section class="auth-visual">
