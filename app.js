@@ -60,7 +60,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("loginBtn").hidden = false;
     $("registerBtn").hidden = false;
     $("logoutBtn").hidden = true;
-    $("adminNav").hidden = true;
     $("adminPanel").hidden = true;
     closeAuth();
   }
