@@ -96,6 +96,9 @@ document.addEventListener("DOMContentLoaded", () => {
     await checkAdmin();
   }
 
+  const homeLoginButton = $("homeLoginBtn");
+  if (homeLoginButton) homeLoginButton.addEventListener("click", () => openAuth("login"));
+
   $("loginBtn").addEventListener("click", () => openAuth("login"));
   $("registerBtn").addEventListener("click", () => openAuth("signup"));
   $("closeModal").addEventListener("click", closeAuth);
