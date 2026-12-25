@@ -7,6 +7,12 @@
   <meta name="description" content="MEGAPROXY secure administrator portal">
   <title>MEGAPROXY | Admin Portal</title>
   <link rel="stylesheet" href="style.css">
+<style>
+.admin-login-wrap{max-width:960px;margin:54px auto;padding:0 18px}.admin-auth-shell{display:grid;grid-template-columns:1fr 1fr;min-height:520px;border-radius:18px;overflow:hidden;background:#fff;color:#182536;box-shadow:0 24px 70px #0005}
+.admin-auth-visual{padding:48px 42px;background:radial-gradient(circle at 10% 0,#244a77,#172536 65%,#111a24);color:#fff;display:flex;flex-direction:column;justify-content:center}.admin-auth-visual .auth-pill{margin-bottom:28px}.admin-auth-visual h2{font-size:35px;line-height:1.2;margin-bottom:15px}.admin-auth-visual p{color:#bdcbd9}.admin-auth-benefits{display:grid;gap:22px;margin:34px 0}.admin-auth-benefits strong,.admin-auth-benefits small{display:block}.admin-auth-benefits small{color:#b2c2d1;font-size:12px}.admin-auth-benefits b{color:#19d8f2;font-size:22px;margin-right:12px}.admin-auth-numbers{display:flex;gap:30px}.admin-auth-numbers strong{display:block;color:#1bdaf4;font-size:20px}.admin-auth-numbers small{color:#b2c2d1}
+.admin-auth-form{position:relative;padding:60px 48px;display:flex;flex-direction:column;justify-content:center}.admin-auth-form h1{font-size:30px;color:#172334}.admin-auth-form>p{color:#6b7787;margin:8px 0 24px}.admin-auth-form label{color:#263548;font-weight:700;font-size:13px;margin:12px 0 6px}.admin-auth-form input{width:100%;padding:13px;border:1px solid #d6dde6;border-radius:6px;background:#f8fafc;color:#172334}.admin-auth-form #adminLoginButton{width:100%;border:0;border-radius:28px;padding:14px;margin-top:22px}.admin-auth-form #adminForgotPassword{color:#1768d7;border:0;margin-top:18px}.admin-auth-form #adminLoginMessage{overflow-wrap:anywhere;color:#087c9c;margin-top:14px}.admin-secure-note{text-align:center;color:#8390a0;font-size:12px;margin-top:20px}
+@media(max-width:700px){.admin-login-wrap{margin:24px auto}.admin-auth-shell{grid-template-columns:1fr}.admin-auth-visual{padding:28px}.admin-auth-visual h2{font-size:28px}.admin-auth-form{padding:38px 26px}}
+</style>
 </head>
 <body>
 
@@ -25,35 +31,34 @@
 <main class="section" style="max-width:1100px;margin:40px auto;padding:20px">
 
   <!-- ADMIN LOGIN -->
-  <section class="card" id="adminLoginCard"
-           style="max-width:480px;margin:30px auto">
-    <h1>Admin Login</h1>
-    <p>Authorized administrators only.</p>
-
-    <form id="adminLoginForm">
-      <input
-        id="adminEmail"
-        type="hidden"
-        value="MEGAADMIN8626"
-        autocomplete="username"
-      >
-
-      <label for="adminPassword">Password</label>
-      <input
-        id="adminPassword"
-        type="password"
-        autocomplete="current-password"
-        required
-      >
-
-      <button class="btn-primary" id="adminLoginButton" type="submit">
-        Login as Admin
-      </button>
-    </form>
-    <p><button class="btn-outline" id="adminForgotPassword" type="button">Forgot Password?</button></p>
-
-    <p id="adminLoginMessage" role="status"></p>
-  </section>
+  <div class="admin-login-wrap">
+    <section class="admin-auth-shell" id="adminLoginCard">
+      <div class="admin-auth-visual">
+        <span class="auth-pill">◈ Secure Administrator Access</span>
+        <h2>Welcome Back to<br><span class="cyan">MEGAPROXY</span></h2>
+        <p>Manage proxy orders, customer payments and UPI settings from your administrator dashboard.</p>
+        <div class="admin-auth-benefits">
+          <div><b>▣</b><span><strong>Payment Control</strong><small>Review and manage customer payments</small></span></div>
+          <div><b>⚙</b><span><strong>Easy Management</strong><small>Update UPI and payment instructions</small></span></div>
+          <div><b>♧</b><span><strong>Secure Access</strong><small>Authorized administrator account only</small></span></div>
+        </div>
+        <div class="admin-auth-numbers"><span><strong>24/7</strong><small>Access</small></span><span><strong>Secure</strong><small>Admin panel</small></span><span><strong>Fast</strong><small>Management</small></span></div>
+      </div>
+      <div class="admin-auth-form">
+        <h1>Admin Login</h1>
+        <p>Enter your administrator password to continue.</p>
+        <form id="adminLoginForm">
+          <input id="adminEmail" type="hidden" value="MEGAADMIN8626" autocomplete="username">
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" autocomplete="current-password" required>
+          <button class="btn-primary" id="adminLoginButton" type="submit">Login as Admin</button>
+        </form>
+        <button class="btn-outline" id="adminForgotPassword" type="button">Forgot Password?</button>
+        <p id="adminLoginMessage" role="status"></p>
+        <small class="admin-secure-note">◈ Your administrator session is protected</small>
+      </div>
+    </section>
+  </div>
 
   <!-- ADMIN DASHBOARD -->
   <section id="adminDashboard" hidden>
