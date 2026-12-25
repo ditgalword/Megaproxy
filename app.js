@@ -159,6 +159,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const dashLogout = $("dashLogout");
   if (dashLogout) dashLogout.addEventListener("click", () => $("logoutBtn").click());
 
+  const dashboardLogout = $("dashLogout");
+  if (dashboardLogout) dashboardLogout.addEventListener("click", () => $("logoutBtn").click());
+
   $("logoutBtn").addEventListener("click", async () => {
     const { error } = await db.auth.signOut();
     if (error) return toast(error.message);
