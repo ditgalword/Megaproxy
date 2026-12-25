@@ -80,6 +80,13 @@ body:has(#publicSite:not([hidden]))>.topbar .brand{color:#17243a;font-size:22px}
 @media(max-width:600px){body:has(#publicSite:not([hidden]))>.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 5%;gap:10px}body:has(#publicSite:not([hidden]))>.topbar nav{order:3;width:100%;overflow:auto;padding:5px 0}body:has(#publicSite:not([hidden]))>.topbar nav a{white-space:nowrap;font-size:12px}.cloud-hero .home-copy h1{font-size:40px}.cloud-hero-metrics article{min-height:120px;padding:15px}.cloud-hero-metrics strong{font-size:23px}.mega-home .home-section-heading h2{font-size:27px}.cloud-pricing .home-plan.featured{transform:none}.mega-home .home-how{align-items:flex-start;flex-direction:column}}
 </style>
 
+
+<style id="mega-cloud-exact-layout">
+.mega-home .exact-cloud-hero{min-height:585px;padding:78px max(5%,calc((100% - 1120px)/2));grid-template-columns:1fr 1fr;gap:58px;background:radial-gradient(ellipse at 82% 0%,#332a79 0,transparent 38%),linear-gradient(115deg,#071a35,#10264b 58%,#1b2458)}
+.exact-cloud-hero .home-copy h1{font-size:clamp(42px,4.2vw,60px);line-height:1.08;letter-spacing:-1.8px}.exact-cloud-hero .home-copy h1 span{background:linear-gradient(90deg,#8bbcff,#b5a2ff);background-clip:text;-webkit-background-clip:text;color:transparent}.exact-cloud-hero .home-copy>p{color:#aebdd2;line-height:1.8}.exact-cloud-hero .home-actions .btn-primary{background:linear-gradient(100deg,#347cf4,#7654e8);border:0;border-radius:10px;padding:15px 25px}.exact-cloud-hero .home-actions .btn-outline{border:1px solid #7289ae;color:#f2f6ff;background:transparent;border-radius:10px;padding:14px 22px}
+.cloud-hero-metrics article{min-height:150px;padding:22px 20px;border:1px solid #8198c34d;border-radius:17px;background:#ffffff12;backdrop-filter:blur(8px)}.cloud-hero-metrics article>b{color:#85baff;font-size:28px}.cloud-hero-metrics article>strong{font-size:29px}.cloud-solutions{padding:65px max(5%,calc((100% - 1120px)/2));background:#f5f8ff}.cloud-solution-grid article{min-height:285px;padding:28px 24px;background:#fff;border:1px solid #e6ebf3;border-radius:16px;box-shadow:0 8px 26px #1b345008}.cloud-solution-grid h3{margin:19px 0 8px}.cloud-solution-grid p{min-height:45px}.cloud-solution-grid .cloud-plan-price{font-size:23px;color:#286fe0;margin:12px 0}.cloud-solution-grid button{width:100%;margin-top:6px;background:#286fe0;border:0;border-radius:8px;padding:12px;color:white;font-weight:800}.cloud-features{padding:65px max(5%,calc((100% - 1120px)/2));background:#fff}.cloud-feature-grid article{background:#f9fbff;border-color:#e5ebf4}.mega-home .home-how{padding:60px max(5%,calc((100% - 1120px)/2));background:#edf3fc}.mega-home .home-support{background:linear-gradient(120deg,#0b1e3c,#18265a)}
+@media(max-width:850px){.mega-home .exact-cloud-hero{grid-template-columns:1fr;padding:58px 6%;gap:32px}.cloud-solutions,.cloud-features{padding:55px 6%}}
+</style>
 </head>
 <body>
 
@@ -104,41 +111,35 @@ body:has(#publicSite:not([hidden]))>.topbar .brand{color:#17243a;font-size:22px}
 </header>
 
 <main id="publicSite" class="mega-home">
-  <section class="home-hero cloud-hero" id="home">
+  <section class="home-hero cloud-hero exact-cloud-hero" id="home">
     <div class="home-copy cloud-hero-copy">
-      <span class="home-eyebrow">⚡ MEGAPROXY PROXY NETWORK</span>
-      <h1>Premium Proxy IPs<br>with <span>Reliable Access</span></h1>
-      <p>Choose the right proxy plan for your work. Manage orders, payments and assigned IP details from one simple MEGAPROXY account.</p>
-      <div class="cloud-feature-pills"><span>✓ Simple ordering</span><span>✓ Secure account</span><span>✓ Customer support</span></div>
-      <div class="home-actions"><a href="#products" class="btn-primary">Explore Plans <b>→</b></a><a href="#how" class="btn-outline">How It Works</a></div>
+      <span class="home-eyebrow">⚡ PREMIUM PROXY NETWORK</span>
+      <h1>Premium Proxy IPs<br>with <span>Dedicated Access</span></h1>
+      <p>Fast and reliable proxy connections with simple account management. Choose your plan, place an order and manage your proxy services from one dashboard.</p>
+      <div class="cloud-feature-pills"><span>✓ Easy ordering</span><span>✓ Secure account</span><span>✓ Customer support</span></div>
+      <div class="home-actions"><a href="#products" class="btn-primary">Explore Plans <b>→</b></a><a href="#features" class="btn-outline">View Features</a></div>
     </div>
-    <div class="cloud-hero-metrics" aria-label="MEGAPROXY service highlights">
+    <div class="cloud-hero-metrics" aria-label="MEGAPROXY service details">
       <article><b>▤</b><strong>3</strong><small>Proxy Plans</small></article>
-      <article><b>◎</b><strong>UPI</strong><small>Payment Option</small></article>
-      <article><b>◷</b><strong>24/7</strong><small>Account Access</small></article>
+      <article><b>◎</b><strong>₹30+</strong><small>Starting Price</small></article>
+      <article><b>↻</b><strong>UPI</strong><small>Payment Option</small></article>
       <article><b>♧</b><strong>Support</strong><small>Customer Help</small></article>
     </div>
   </section>
 
-  <section class="cloud-solutions section" id="solutions">
-    <div class="home-section-heading"><span class="cloud-section-tag">MEGAPROXY SERVICES</span><h2>Proxy services built for your needs</h2><p>Choose the service that matches your requirements.</p></div>
+  <section class="cloud-solutions section" id="products">
+    <div class="home-section-heading"><span class="cloud-section-tag">MEGAPROXY PLANS</span><h2>Available Proxy Plans</h2><p>Choose the proxy plan that matches your requirements.</p></div>
     <div class="cloud-solution-grid">
-      <article><span class="cloud-solution-icon">▤</span><h3>Basic Proxy</h3><p>Reliable proxy connection for everyday requirements.</p><a href="#products">Explore Plans →</a></article>
-      <article><span class="cloud-solution-icon">⌘</span><h3>Proxy Management</h3><p>View your orders, payment status and assigned proxy details.</p><a href="#how">How it works →</a></article>
-      <article><span class="cloud-solution-icon">♧</span><h3>Customer Support</h3><p>Get help with account access, orders and payments.</p><a href="#support">Get support →</a></article>
+      <article><span class="cloud-solution-icon">▤</span><h3>Basic Proxy</h3><p>Reliable proxy connection for everyday requirements.</p><strong class="cloud-plan-price">₹30.00</strong><button class="btn-primary" data-plan="Basic Proxy">Choose Basic</button></article>
+      <article><span class="cloud-solution-icon">⌘</span><h3>Standard Proxy</h3><p>High-speed connection for regular workloads.</p><strong class="cloud-plan-price">₹45.00</strong><button class="btn-primary" data-plan="Standard Proxy">Choose Standard</button></article>
+      <article><span class="cloud-solution-icon">◈</span><h3>Premium Proxy</h3><p>Premium dedicated IP option for demanding use.</p><strong class="cloud-plan-price">₹60.00</strong><button class="btn-primary" data-plan="Premium Proxy">Choose Premium</button></article>
     </div>
   </section>
 
-  <section class="section home-products cloud-pricing" id="products"><div class="home-section-heading"><span class="cloud-section-tag">CLEAR & SIMPLE PRICING</span><h2>Choose Your Proxy Plan</h2><p>Pick a plan and continue to secure checkout.</p></div><div class="cards">
-    <article class="card home-plan"><span class="plan-tag">STARTER</span><h3>Basic Proxy</h3><p>Reliable proxy connection for everyday needs.</p><h2>₹30 <small>/ plan</small></h2><button class="btn-primary" data-plan="Basic Proxy">Choose Basic</button></article>
-    <article class="card home-plan featured"><span class="plan-tag">POPULAR</span><h3>Standard Proxy</h3><p>High-speed connection for regular workloads.</p><h2>₹45 <small>/ plan</small></h2><button class="btn-primary" data-plan="Standard Proxy">Choose Standard</button></article>
-    <article class="card home-plan"><span class="plan-tag">PREMIUM</span><h3>Premium Proxy</h3><p>Premium dedicated IP option for demanding use.</p><h2>₹60 <small>/ plan</small></h2><button class="btn-primary" data-plan="Premium Proxy">Choose Premium</button></article>
-  </div></section>
-  <section class="cloud-features section" id="features"><div class="home-section-heading"><span class="cloud-section-tag">WHY MEGAPROXY</span><h2>Everything in one account</h2><p>Simple tools to manage your proxy service.</p></div><div class="cloud-feature-grid"><article><b>01</b><h3>Easy Account Access</h3><p>Sign in securely and manage your customer profile.</p></article><article><b>02</b><h3>Order Tracking</h3><p>Follow your order and payment verification status.</p></article><article><b>03</b><h3>Proxy Management</h3><p>See assigned proxy information when your order is fulfilled.</p></article></div></section>
-  <section class="home-how section" id="how"><div><span class="cloud-section-tag">SIMPLE WORKFLOW</span><h2>How MEGAPROXY Works</h2><p>Create an account, select a proxy plan, complete the payment steps and follow your order status from your customer dashboard.</p></div><a class="btn-outline" href="#products">View Plans →</a></section>
-  <section class="home-support section" id="support"><span class="cloud-section-tag">WE ARE HERE TO HELP</span><h2>Need help choosing a plan?</h2><p>Sign in to manage your account and track your orders.</p><button class="btn-primary" id="homeLoginBtn" type="button">Login to Your Account</button></section>
-</main>>
-<div id="authModal" class="modal" hidden>
+  <section class="cloud-features section" id="features"><div class="home-section-heading"><span class="cloud-section-tag">FEATURES</span><h2>Built for simple proxy management</h2><p>Manage your proxy service from one convenient account.</p></div><div class="cloud-feature-grid"><article><b>01</b><h3>Easy Account Access</h3><p>Sign in securely and manage your customer profile.</p></article><article><b>02</b><h3>Order Tracking</h3><p>Follow your order and payment verification status.</p></article><article><b>03</b><h3>Proxy Management</h3><p>View assigned proxy information when your order is fulfilled.</p></article></div></section>
+  <section class="home-how section" id="how"><div><span class="cloud-section-tag">HOW IT WORKS</span><h2>Get started in a few simple steps</h2><p>Create an account, select a proxy plan, complete the payment steps and follow your order status from your customer dashboard.</p></div><a class="btn-outline" href="#products">View Plans →</a></section>
+  <section class="home-support section" id="support"><span class="cloud-section-tag">CONTACT & SUPPORT</span><h2>Need help choosing a plan?</h2><p>Sign in to manage your account and track your orders.</p><button class="btn-primary" id="homeLoginBtn" type="button">Login to Your Account</button></section>
+</main><div id="authModal" class="modal" hidden>
   <div class="auth-shell">
     <section class="auth-visual">
       <span class="auth-pill">◈ Secure Access</span>
