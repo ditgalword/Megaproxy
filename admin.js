@@ -311,6 +311,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // ADMIN FORGOT PASSWORD
+  $("adminForgotPassword").addEventListener("click", async () => {
+    const button = $("adminForgotPassword");
+    button.disabled = true;
+    msg("adminLoginMessage", "Admin password reset link भेजा जा रहा है...");
+    try {
+      const redirectTo = window.location.origin + "/reset-password.html?admin=1";
+      const { error } = await db.auth.resetPasswordForEmail(
+        "megaproxyadmin@gmail.com",
+        { redirectTo }
+      );
+      if (error) throw error;
+      msg("adminLoginMessage", "अगर Admin email registered है, तो reset link भेज दिया गया है। Inbox और Spam folder देखें।");
+    } catch (error) {
+      msg("adminLoginMessage", error.message || "Reset link भेजा नहीं जा सका।");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   // ADMIN LOGOUT
   $("adminLogout").addEventListener("click", async () => {
     await db.auth.signOut();
