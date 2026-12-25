@@ -61,7 +61,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (publicHeader) { publicHeader.hidden = false; publicHeader.style.display = ""; }
     if (publicFooter) { publicFooter.hidden = false; publicFooter.style.display = ""; }
     $("publicSite").hidden = false;
+    $("publicSite").style.display = "";
     $("dashboard").hidden = true;
+    $("dashboard").style.display = "none";
     $("loginBtn").hidden = false;
     $("registerBtn").hidden = false;
     $("logoutBtn").hidden = true;
@@ -77,7 +79,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (publicHeader) { publicHeader.hidden = true; publicHeader.style.display = "none"; }
     if (publicFooter) { publicFooter.hidden = true; publicFooter.style.display = "none"; }
     $("publicSite").hidden = true;
+    $("publicSite").style.display = "none";
     $("dashboard").hidden = false;
+    $("dashboard").style.display = "block";
     $("loginBtn").hidden = true;
     $("registerBtn").hidden = true;
     $("logoutBtn").hidden = false;
