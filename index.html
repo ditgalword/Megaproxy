@@ -42,6 +42,11 @@ body:has(#dashboard:not([hidden]))>.topbar,body:has(#dashboard:not([hidden]))>fo
 .mega-dashboard .dash-content-card h2{margin-bottom:14px}
 .mega-dashboard .dash-lower-section .cards{margin-top:18px}
 </style>
+<style id="megaproxy-home-v2">
+.mega-home{background:#050d1c;color:#f5f8ff}.mega-home .home-hero{min-height:520px;padding:72px 8%;display:flex;align-items:center;justify-content:space-between;gap:40px;overflow:hidden;background:radial-gradient(ellipse at 82% 46%,#103d78 0,transparent 40%),linear-gradient(115deg,#061225,#071d3a 65%,#07142e)}.home-copy{max-width:700px;position:relative;z-index:2}.home-eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:#00e4fa}.home-copy h1{font-size:clamp(38px,5vw,66px);line-height:1.08;margin:20px 0}.home-copy h1 span{color:#00dff3}.home-copy>p{max-width:640px;color:#b5c8e2;font-size:17px;line-height:1.8}.home-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}.home-trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:35px;color:#c4d9f2;font-size:13px}.home-visual{width:410px;height:350px;flex-shrink:0;position:relative;display:grid;place-items:center}.home-orbit{position:absolute;width:310px;height:310px;border:1px solid #00dff455;border-radius:50%;box-shadow:0 0 55px #007bff33,inset 0 0 55px #007bff22}.home-globe{font-size:220px;color:#00dfff;text-shadow:0 0 32px #00cfff99;z-index:1}.home-server{position:absolute;left:20px;top:110px;width:175px;padding:15px 12px;background:linear-gradient(110deg,#0d2b5b,#0758a3);border:2px solid #00dfff;border-radius:14px;box-shadow:0 0 25px #008cff99;z-index:2}.home-server i{display:block;height:27px;margin:5px 0;border:1px solid #2beaff;border-radius:6px;background:linear-gradient(90deg,#123c79,#087bd3)}.home-server small{display:block;text-align:center;color:#9cefff;font-size:9px;letter-spacing:2px}.home-node{position:absolute;width:12px;height:12px;border-radius:50%;background:#00efff;box-shadow:0 0 18px #00efff}.node-one{right:28px;top:48px}.node-two{right:70px;bottom:40px}.home-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:22px 8%;background:#07152a;border-top:1px solid #123b69;border-bottom:1px solid #123b69}.home-highlights article{padding:15px 20px;border-left:2px solid #00cfff;display:grid;gap:5px}.home-highlights b{color:#00dff3;font-size:12px}.home-highlights strong{font-size:17px}.home-highlights span{font-size:13px;color:#9fb4d0}.home-products{padding-top:70px;padding-bottom:75px}.home-section-heading{text-align:center;margin-bottom:28px}.home-section-heading h2,.home-how h2,.home-support h2{font-size:34px;margin:9px 0}.home-section-heading p,.home-how p,.home-support p{color:#9fb4d0}.home-plan{position:relative;padding:30px;border-color:#15528c;background:linear-gradient(145deg,#10284b,#08172e)}.home-plan.featured{border-color:#00dff3;box-shadow:0 0 24px #00aaff33;transform:translateY(-7px)}.home-plan .plan-tag{display:inline-block;padding:5px 10px;border-radius:20px;background:#0b4a7c;color:#8ff5ff;font-size:10px;font-weight:800;letter-spacing:1px}.home-plan h3{margin:16px 0 8px;font-size:22px}.home-plan>p{min-height:48px;color:#a9bed8}.home-plan h2{font-size:32px;color:#00e1f2;margin:20px 0}.home-plan h2 small{font-size:12px;color:#9fb4d0}.home-plan button{width:100%}.home-how{display:flex;align-items:center;justify-content:space-between;gap:25px;border-top:1px solid #15385f;border-bottom:1px solid #15385f;background:#08172c}.home-how>div{max-width:760px}.home-support{text-align:center;padding-top:55px;padding-bottom:65px;background:radial-gradient(ellipse at 50% 100%,#0b3670,transparent 65%)}.home-support button{margin-top:20px}
+@media(max-width:900px){.mega-home .home-hero{padding:55px 6%}.home-visual{width:300px;transform:scale(.8)}.home-highlights{padding-left:5%;padding-right:5%}}
+@media(max-width:650px){.mega-home .home-hero{min-height:0;padding:55px 6%}.home-visual{display:none}.home-copy h1{font-size:40px}.home-copy>p{font-size:15px}.home-highlights{grid-template-columns:1fr;padding:18px 6%}.home-highlights article{padding:10px 15px}.mega-home .cards{grid-template-columns:1fr}.home-plan.featured{transform:none}.home-how{align-items:flex-start;flex-direction:column}.home-section-heading h2,.home-how h2,.home-support h2{font-size:27px}}
+</style>
 </head>
 <body>
 
@@ -65,62 +70,26 @@ body:has(#dashboard:not([hidden]))>.topbar,body:has(#dashboard:not([hidden]))>fo
   </div>
 </header>
 
-<main id="publicSite">
-  <section class="hero" id="home">
-    <div class="hero-copy">
-      <span class="eyebrow">● PREMIUM PROXY RENTAL</span>
-      <h1>Rent the right IP.<br><span class="cyan">Get connected.</span></h1>
-      <p>Browse proxy IP series, compare rental options and manage your orders from one simple dashboard.</p>
-      <a href="#products" class="btn-primary">Explore Proxy IPs →</a>
-      <a href="#how" class="btn-outline">How it works</a>
-      <div class="features">
-        <span>✓ Instant Setup</span>
-        <span>✓ Stable & Reliable</span>
-        <span>✓ Global Coverage</span>
-      </div>
+<main id="publicSite" class="mega-home">
+  <section class="home-hero" id="home">
+    <div class="home-copy">
+      <span class="home-eyebrow">● PREMIUM PROXY RENTAL PLATFORM</span>
+      <h1>Power your connection.<br><span>Own your digital speed.</span></h1>
+      <p>Reliable proxy IP solutions for your business, browsing and online operations. Choose a plan and manage everything from one secure dashboard.</p>
+      <div class="home-actions"><a href="#products" class="btn-primary">Explore Proxy IPs <b>→</b></a><a href="#how" class="btn-outline">How it works</a></div>
+      <div class="home-trust"><span>✓ Secure access</span><span>✓ Simple management</span><span>✓ Dedicated support</span></div>
     </div>
-    <div class="hero-art">
-      <div class="globe">◎</div>
-      <div class="server-art">▤<br>▤<br>▤</div>
-    </div>
+    <div class="home-visual" aria-hidden="true"><div class="home-orbit"></div><div class="home-globe">◎</div><div class="home-server"><i></i><i></i><i></i><small>SECURE NETWORK</small></div><span class="home-node node-one"></span><span class="home-node node-two"></span></div>
   </section>
-
-  <section class="section" id="products">
-    <h2>Rent Proxy IP Series</h2>
-    <p>Choose your preferred proxy plan.</p>
-    <div class="cards">
-      <article class="card">
-        <h3>Basic Proxy</h3>
-        <p>Reliable proxy connection</p>
-        <h2>₹30</h2>
-        <button class="btn-primary" data-plan="Basic Proxy">View Plan</button>
-      </article>
-      <article class="card">
-        <h3>Standard Proxy</h3>
-        <p>High speed connection</p>
-        <h2>₹45</h2>
-        <button class="btn-primary" data-plan="Standard Proxy">View Plan</button>
-      </article>
-      <article class="card">
-        <h3>Premium Proxy</h3>
-        <p>Premium dedicated IP</p>
-        <h2>₹60</h2>
-        <button class="btn-primary" data-plan="Premium Proxy">View Plan</button>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" id="how">
-    <h2>How It Works</h2>
-    <p>Choose a plan, create your account, pay using UPI and track your order.</p>
-  </section>
-
-  <section class="section" id="support">
-    <h2>Help & Support</h2>
-    <p>Contact our support team for assistance.</p>
-  </section>
+  <section class="home-highlights"><article><b>01</b><strong>Choose a Plan</strong><span>Compare plans and select what fits your needs.</span></article><article><b>02</b><strong>Pay Securely</strong><span>Submit your UPI payment reference for verification.</span></article><article><b>03</b><strong>Manage Your IP</strong><span>Track orders and proxy allocation in your account.</span></article></section>
+  <section class="section home-products" id="products"><div class="home-section-heading"><span class="home-eyebrow">FIND YOUR CONNECTION</span><h2>Choose Your Proxy Plan</h2><p>Simple plans with clear pricing. Select a plan to get started.</p></div><div class="cards">
+    <article class="card home-plan"><span class="plan-tag">STARTER</span><h3>Basic Proxy</h3><p>Reliable proxy connection for everyday needs.</p><h2>₹30 <small>/ plan</small></h2><button class="btn-primary" data-plan="Basic Proxy">Choose Basic</button></article>
+    <article class="card home-plan featured"><span class="plan-tag">POPULAR</span><h3>Standard Proxy</h3><p>High-speed connection for regular workloads.</p><h2>₹45 <small>/ plan</small></h2><button class="btn-primary" data-plan="Standard Proxy">Choose Standard</button></article>
+    <article class="card home-plan"><span class="plan-tag">PREMIUM</span><h3>Premium Proxy</h3><p>Premium dedicated IP option for demanding use.</p><h2>₹60 <small>/ plan</small></h2><button class="btn-primary" data-plan="Premium Proxy">Choose Premium</button></article>
+  </div></section>
+  <section class="home-how section" id="how"><div><span class="home-eyebrow">SIMPLE WORKFLOW</span><h2>How MEGAPROXY Works</h2><p>Create an account, select a proxy plan, complete payment and follow your order status from your customer dashboard.</p></div><a class="btn-outline" href="#products">View Plans →</a></section>
+  <section class="home-support section" id="support"><span class="home-eyebrow">WE ARE HERE TO HELP</span><h2>Need help choosing a plan?</h2><p>Sign in to manage your account and track your orders.</p><button class="btn-primary" id="homeLoginBtn" type="button">Login to Your Account</button></section>
 </main>
-
 <div id="authModal" class="modal" hidden>
   <div class="auth-shell">
     <section class="auth-visual">
