@@ -262,7 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
     msg("adminLoginMessage", "Checking admin access...");
 
     try {
-      const loginId = $("adminEmail").value.trim();
+      const loginId = $("adminEmail")?.value.trim() || "MEGAADMIN8626";
       const password = $("adminPassword").value;
 
       if (loginId !== "MEGAADMIN8626") {
@@ -281,10 +281,14 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       if (error || !data?.access_token || !data?.refresh_token) {
-        msg(
-          "adminLoginMessage",
-          data?.error || error?.message || "Admin login failed."
-        );
+        let detail = data?.error || "";
+        if (!detail && error?.context && typeof error.context.clone === "function") {
+          try {
+            const body = await error.context.clone().json();
+            detail = body?.error || body?.message || "";
+          } catch (_) {}
+        }
+        msg("adminLoginMessage", detail || error?.message || "Admin login failed.");
         return;
       }
 
