@@ -55,6 +55,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showPublic() {
     currentUser = null;
+    const publicHeader = document.querySelector("body > .topbar");
+    const publicFooter = document.querySelector("body > footer");
+    if (publicHeader) publicHeader.hidden = false;
+    if (publicFooter) publicFooter.hidden = false;
     $("publicSite").hidden = false;
     $("dashboard").hidden = true;
     $("loginBtn").hidden = false;
@@ -66,6 +70,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function showDashboard(user) {
     currentUser = user;
+    const publicHeader = document.querySelector("body > .topbar");
+    const publicFooter = document.querySelector("body > footer");
+    if (publicHeader) publicHeader.hidden = true;
+    if (publicFooter) publicFooter.hidden = true;
     $("publicSite").hidden = true;
     $("dashboard").hidden = false;
     $("loginBtn").hidden = true;
