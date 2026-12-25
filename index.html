@@ -7,6 +7,16 @@
   <meta name="description" content="MEGAPROXY Premium IP and VPS Provider">
   <title>MEGAPROXY | Premium Proxy Provider</title>
   <link rel="stylesheet" href="style.css">
+<style>
+.modal{background:rgba(2,10,20,.88);backdrop-filter:blur(7px);overflow:auto}
+.auth-shell{position:relative;width:min(100%,940px);min-height:570px;display:grid;grid-template-columns:1fr 1fr;background:#fff;color:#172334;border-radius:18px;overflow:hidden;box-shadow:0 24px 80px #0008}
+.auth-visual{padding:48px 42px;background:radial-gradient(circle at 15% 5%,#1b3a65,#172332 60%,#101820);color:#fff;display:flex;flex-direction:column;justify-content:center}
+.auth-pill{display:inline-block;padding:7px 13px;border:1px solid #ffffff30;border-radius:30px;color:#9eeaff;font-size:12px;margin-bottom:28px}
+.auth-visual h2{font-size:36px;line-height:1.18;margin-bottom:15px}.auth-visual>p{color:#bdcbd9;line-height:1.6}
+.auth-benefits{display:grid;gap:22px;margin:34px 0}.auth-benefits>div{display:flex;align-items:center;gap:14px}.auth-benefits b{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#ffffff16;color:#20d9f5;font-size:22px}.auth-benefits strong,.auth-benefits small,.auth-numbers strong,.auth-numbers small{display:block}.auth-benefits small,.auth-numbers small{color:#aebdcb;font-size:12px}.auth-numbers{display:flex;gap:35px;margin-top:12px}.auth-numbers strong{color:#18d8f3;font-size:20px}
+.auth-form-side{position:relative;padding:62px 48px 38px;display:flex;flex-direction:column;justify-content:center}.auth-form-side h1{font-size:30px;color:#172334}.auth-form-side>p{color:#657386;margin:6px 0 18px}.auth-form-side label{display:block;color:#273548;font-size:13px;font-weight:700;margin:13px 0 5px}.auth-form-side input{width:100%;padding:13px 14px;border:1px solid #d5dce5;border-radius:6px;background:#f8fafc;color:#172334;margin:0 0 8px}.auth-form-side form .btn-primary{width:100%;margin-top:18px;border:0;padding:14px;border-radius:28px}.auth-form-side #forgotPasswordBtn{color:#1768d7;border:0;padding:0;background:none}.auth-form-side #authSwitch button{color:#1768d7;background:none;border:0;font-weight:700}.auth-form-side #authStatus{overflow-wrap:anywhere;color:#087c9c}.auth-close{position:absolute;right:18px;top:14px;border:0;background:none;color:#334155;font-size:28px}.auth-safe{color:#82909f;text-align:center;margin-top:15px}
+@media(max-width:700px){.auth-shell{grid-template-columns:1fr;min-height:0}.auth-visual{padding:28px}.auth-visual h2{font-size:28px}.auth-benefits{gap:12px;margin:20px 0}.auth-numbers{gap:24px}.auth-form-side{padding:42px 26px 28px}}
+</style>
 </head>
 <body>
 
@@ -87,21 +97,34 @@
 </main>
 
 <div id="authModal" class="modal" hidden>
-  <div class="modal-box">
-    <button id="closeModal" class="close" type="button">×</button>
-    <h2 id="authTitle">MEGAPROXY Login</h2>
-    <p id="authMessage">Login to your account.</p>
-    <form id="authForm">
-      <input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
-      <input id="password" type="password" placeholder="Enter password (minimum 6 characters)" autocomplete="current-password" minlength="6" required>
-      <button id="authSubmit" type="submit" class="btn-primary">Login</button>
-    </form>
-    <p><button id="forgotPasswordBtn" type="button" class="btn-outline" hidden>Forgot Password?</button></p>
-    <p id="authSwitch">
-      Don't have an account?
-      <button id="switchToRegister" type="button">Create account</button>
-    </p>
-    <p id="authStatus" role="status"></p>
+  <div class="auth-shell">
+    <section class="auth-visual">
+      <span class="auth-pill">◈ Secure Access</span>
+      <h2>Welcome to<br><span class="cyan">MEGAPROXY</span></h2>
+      <p>Access premium proxy IPs and manage your orders from one simple dashboard.</p>
+      <div class="auth-benefits">
+        <div><b>⚡</b><span><strong>Blazing Fast IPs</strong><small>Reliable proxy connections</small></span></div>
+        <div><b>⟳</b><span><strong>Easy Management</strong><small>Manage orders and renewals</small></span></div>
+        <div><b>♧</b><span><strong>Customer Support</strong><small>Help when you need it</small></span></div>
+      </div>
+      <div class="auth-numbers"><span><strong>24/7</strong><small>Support</small></span><span><strong>Secure</strong><small>Account access</small></span><span><strong>Fast</strong><small>Activation</small></span></div>
+    </section>
+    <section class="auth-form-side">
+      <button id="closeModal" class="auth-close" type="button" aria-label="Close">×</button>
+      <h1 id="authTitle">MEGAPROXY Login</h1>
+      <p id="authMessage">Login to your account.</p>
+      <form id="authForm">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter password (minimum 6 characters)" autocomplete="current-password" minlength="6" required>
+        <button id="authSubmit" type="submit" class="btn-primary">Login</button>
+      </form>
+      <p><button id="forgotPasswordBtn" type="button" class="btn-outline" hidden>Forgot Password?</button></p>
+      <p id="authSwitch">Don't have an account? <button id="switchToRegister" type="button">Create account</button></p>
+      <p id="authStatus" role="status"></p>
+      <small class="auth-safe">◈ Your information is secure and encrypted</small>
+    </section>
   </div>
 </div>
 
