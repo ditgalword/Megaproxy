@@ -170,6 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const { data, error } = await db
       .from("proxy_orders")
       .select("id,plan_id,amount,status,payment_status,created_at")
+      .eq("user_id", currentUser.id)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -410,6 +411,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const { data, error } = await db
       .from("payment_submissions")
       .select("id,order_id,amount,utr,status,admin_note,created_at")
+      .eq("user_id", currentUser.id)
       .order("created_at", { ascending: false });
 
     if (error) {
